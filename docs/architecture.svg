@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="794" viewBox="0 0 1260 794"
+     role="img" aria-labelledby="title desc" font-family="Arial, sans-serif"
+     text-anchor="middle" fill="#182a40" text-rendering="geometricPrecision"
+     content="&lt;mxfile host=&quot;app.diagrams.net&quot; compressed=&quot;false&quot;&gt;&lt;diagram name=&quot;Архитектура PriceWatch&quot; id=&quot;architecture&quot;&gt;&lt;mxGraphModel grid=&quot;1&quot; gridSize=&quot;10&quot; page=&quot;1&quot; pageScale=&quot;1&quot; pageWidth=&quot;1260&quot; pageHeight=&quot;794&quot; math=&quot;0&quot; shadow=&quot;0&quot;&gt;&lt;root&gt;&lt;mxCell id=&quot;0&quot; /&gt;&lt;mxCell id=&quot;1&quot; parent=&quot;0&quot; /&gt;&lt;mxCell id=&quot;heading&quot; value=&quot;Архитектура&quot; style=&quot;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=30;fontColor=#182a40;fontStyle=1;fillColor=#ffffff;strokeColor=none;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;360&quot; y=&quot;8&quot; width=&quot;540&quot; height=&quot;52&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;compose&quot; value=&quot;&quot; style=&quot;dashed=1;dashPattern=6 4;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=17;fontColor=#182a40;fontStyle=0;fillColor=none;strokeColor=#94a3b8;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;24&quot; y=&quot;374&quot; width=&quot;1212&quot; height=&quot;398&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;cdn&quot; value=&quot;CDN магазина&amp;#10;Фото товаров&quot; style=&quot;rounded=1;arcSize=14;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontColor=#182a40;fontStyle=0;fillColor=#f6f8fb;strokeColor=#8291a3;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;44&quot; y=&quot;88&quot; width=&quot;188&quot; height=&quot;106&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;browser&quot; value=&quot;Браузер пользователя&amp;#10;Каталог и админка&quot; style=&quot;rounded=1;arcSize=14;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=20;fontColor=#182a40;fontStyle=0;fillColor=#f6f8fb;strokeColor=#8291a3;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;336&quot; y=&quot;88&quot; width=&quot;266&quot; height=&quot;106&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;chrome&quot; value=&quot;Обработчик Windows&amp;#10;Python и Selenium&amp;#10;JavaScript в Chrome&quot; style=&quot;rounded=1;arcSize=14;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=19;fontColor=#182a40;fontStyle=0;fillColor=#e9e1f8;strokeColor=#9673a6;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;658&quot; y=&quot;88&quot; width=&quot;250&quot; height=&quot;106&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;api&quot; value=&quot;Сайт и API X5&amp;#10;Магазины и товары&amp;#10;Цены по магазинам&quot; style=&quot;rounded=1;arcSize=14;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=18;fontColor=#182a40;fontStyle=0;fillColor=#f6f8fb;strokeColor=#8291a3;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;1004&quot; y=&quot;88&quot; width=&quot;212&quot; height=&quot;106&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;web&quot; value=&quot;web&quot; style=&quot;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=21;fontColor=#182a40;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;44&quot; y=&quot;424&quot; width=&quot;558&quot; height=&quot;44&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;web-stack&quot; value=&quot;Python и Django&amp;#10;Показывает каталог и графики&amp;#10;Сохраняет расписания и ручные задания&quot; style=&quot;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=19;fontColor=#182a40;fontStyle=0;fillColor=#f2f7ff;strokeColor=#6c8ebf;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;44&quot; y=&quot;468&quot; width=&quot;558&quot; height=&quot;98&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;scheduler&quot; value=&quot;scheduler&quot; style=&quot;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=21;fontColor=#182a40;fontStyle=1;fillColor=#dae8fc;strokeColor=#6c8ebf;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;658&quot; y=&quot;424&quot; width=&quot;558&quot; height=&quot;44&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;scheduler-stack&quot; value=&quot;Python и APScheduler&amp;#10;Передает задания обработчику Windows&amp;#10;Проверяет и сохраняет адреса и цены&quot; style=&quot;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=19;fontColor=#182a40;fontStyle=0;fillColor=#f2f7ff;strokeColor=#6c8ebf;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;658&quot; y=&quot;468&quot; width=&quot;558&quot; height=&quot;98&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;db&quot; value=&quot;db  ·  PostgreSQL 17&amp;#10;Магазины, задания, товары, цены и ссылки на фото&amp;#10;Протокол PostgreSQL по TCP&quot; style=&quot;shape=cylinder;boundedLbl=1;backgroundOutline=1;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=18;fontColor=#182a40;fontStyle=0;fillColor=#fff2cc;strokeColor=#d6b656;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;240&quot; y=&quot;614&quot; width=&quot;780&quot; height=&quot;138&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;browser-cdn&quot; style=&quot;edgeStyle=none;rounded=0;html=0;strokeColor=#3b4e65;strokeWidth=2;startArrow=none;endArrow=classic;startFill=1;endFill=1;startSize=8;endSize=8;exitX=0.00000;exitY=0.59434;exitPerimeter=0;entryX=1.00000;entryY=0.59434;entryPerimeter=0;&quot; source=&quot;browser&quot; target=&quot;cdn&quot; edge=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry as=&quot;geometry&quot; relative=&quot;1&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;browser-web&quot; style=&quot;edgeStyle=none;rounded=0;html=0;strokeColor=#3b4e65;strokeWidth=2;startArrow=none;endArrow=classic;startFill=1;endFill=1;startSize=8;endSize=8;exitX=0.50000;exitY=1.00000;exitPerimeter=0;entryX=0.76165;entryY=0.00000;entryPerimeter=0;&quot; source=&quot;browser&quot; target=&quot;web&quot; edge=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry as=&quot;geometry&quot; relative=&quot;1&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;chrome-api&quot; style=&quot;edgeStyle=none;rounded=0;html=0;strokeColor=#3b4e65;strokeWidth=2;startArrow=none;endArrow=classic;startFill=1;endFill=1;startSize=8;endSize=8;exitX=1.00000;exitY=0.59434;exitPerimeter=0;entryX=0.00000;entryY=0.59434;entryPerimeter=0;&quot; source=&quot;chrome&quot; target=&quot;api&quot; edge=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry as=&quot;geometry&quot; relative=&quot;1&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;chrome-scheduler&quot; style=&quot;edgeStyle=none;rounded=0;html=0;strokeColor=#3b4e65;strokeWidth=2;startArrow=none;endArrow=classic;startFill=1;endFill=1;startSize=8;endSize=8;exitX=0.50000;exitY=1.00000;exitPerimeter=0;entryX=0.22401;entryY=0.00000;entryPerimeter=0;&quot; source=&quot;chrome&quot; target=&quot;scheduler&quot; edge=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry as=&quot;geometry&quot; relative=&quot;1&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;web-stack-db&quot; style=&quot;edgeStyle=none;rounded=0;html=0;strokeColor=#3b4e65;strokeWidth=2;startArrow=none;endArrow=classic;startFill=1;endFill=1;startSize=8;endSize=8;exitX=0.62007;exitY=1.00000;exitPerimeter=0;entryX=0.19231;entryY=0.05797;entryPerimeter=0;&quot; source=&quot;web-stack&quot; target=&quot;db&quot; edge=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry as=&quot;geometry&quot; relative=&quot;1&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;scheduler-stack-db&quot; style=&quot;edgeStyle=none;rounded=0;html=0;strokeColor=#3b4e65;strokeWidth=2;startArrow=none;endArrow=classic;startFill=1;endFill=1;startSize=8;endSize=8;exitX=0.37993;exitY=1.00000;exitPerimeter=0;entryX=0.80769;entryY=0.05797;entryPerimeter=0;&quot; source=&quot;scheduler-stack&quot; target=&quot;db&quot; edge=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry as=&quot;geometry&quot; relative=&quot;1&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;cdn-request&quot; value=&quot;HTTPS&quot; style=&quot;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=17;fontColor=#182a40;fontStyle=0;fillColor=#ffffff;strokeColor=none;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;240&quot; y=&quot;115&quot; width=&quot;88&quot; height=&quot;26&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;api-request&quot; value=&quot;HTTPS&quot; style=&quot;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=17;fontColor=#182a40;fontStyle=0;fillColor=#ffffff;strokeColor=none;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;912&quot; y=&quot;115&quot; width=&quot;88&quot; height=&quot;26&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;docker&quot; value=&quot;Docker Compose&quot; style=&quot;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=18;fontColor=#182a40;fontStyle=1;fillColor=#ffffff;strokeColor=none;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;535&quot; y=&quot;361&quot; width=&quot;190&quot; height=&quot;26&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;http&quot; value=&quot;HTTP&amp;#10;Страницы, формы и графики&quot; style=&quot;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=17;fontColor=#182a40;fontStyle=0;fillColor=#ffffff;strokeColor=none;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;135&quot; y=&quot;263&quot; width=&quot;322&quot; height=&quot;50&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;job&quot; value=&quot;HTTP&quot; style=&quot;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=18;fontColor=#182a40;fontStyle=1;fillColor=#ffffff;strokeColor=none;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;817&quot; y=&quot;242&quot; width=&quot;360&quot; height=&quot;26&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;answer&quot; value=&quot;GET /job · Получить задание&amp;#10;POST /result/&amp;lt;id&amp;gt; · Передать результат&quot; style=&quot;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=17;fontColor=#182a40;fontStyle=0;fillColor=#ffffff;strokeColor=none;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;800&quot; y=&quot;281&quot; width=&quot;395&quot; height=&quot;50&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;read-db&quot; value=&quot;Чтение и запись&quot; style=&quot;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=17;fontColor=#182a40;fontStyle=0;fillColor=#ffffff;strokeColor=none;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;397&quot; y=&quot;577&quot; width=&quot;216&quot; height=&quot;26&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;mxCell id=&quot;write-db&quot; value=&quot;Чтение и запись&quot; style=&quot;rounded=0;whiteSpace=wrap;html=0;align=center;verticalAlign=middle;fontFamily=Arial;fontSize=17;fontColor=#182a40;fontStyle=0;fillColor=#ffffff;strokeColor=none;strokeWidth=1.5;&quot; vertex=&quot;1&quot; parent=&quot;1&quot;&gt;&lt;mxGeometry x=&quot;647&quot; y=&quot;577&quot; width=&quot;216&quot; height=&quot;26&quot; as=&quot;geometry&quot; /&gt;&lt;/mxCell&gt;&lt;/root&gt;&lt;/mxGraphModel&gt;&lt;/diagram&gt;&lt;/mxfile&gt;">
+  <title id="title">Архитектура</title>
+  <desc id="desc">Chrome выполняет отдельные задания для обновления справочника и сбора цен через API X5. Обработчик Windows запрашивает задание и возвращает результат по HTTP. В Google Chrome на Windows JavaScript запрашивает цены через API магазина. Планировщик проверяет ответ и сохраняет цены. В PostgreSQL хранится ссылка на фото. Браузер пользователя запрашивает файл напрямую с CDN магазина.</desc>
+  <defs>
+    <marker id="end" markerWidth="13" markerHeight="12" refX="12.5" refY="6" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L12.5 6 L0 12 L2 6 Z" fill="#3b4e65"/>
+    </marker>
+  </defs>
+  <rect width="1260" height="794" fill="white"/>
+  <g id="heading" transform="translate(360 8)">
+    <rect width="540" height="52" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+    <text x="270" y="36" font-size="30" font-weight="bold">Архитектура</text>
+  </g>
+  <g id="compose" transform="translate(24 374)">
+    <rect width="1212" height="398" stroke-dasharray="9 6" fill="none" stroke="#94a3b8" stroke-width="1.5"/>
+  </g>
+  <g id="cdn" transform="translate(44 88)">
+    <rect width="188" height="106" rx="12" fill="#f6f8fb" stroke="#8291a3" stroke-width="1.5"/>
+    <text x="94" y="48" font-size="20">CDN магазина</text>
+    <text x="94" y="72" font-size="20">Фото товаров</text>
+  </g>
+  <g id="browser" transform="translate(336 88)">
+    <rect width="266" height="106" rx="12" fill="#f6f8fb" stroke="#8291a3" stroke-width="1.5"/>
+    <text x="133" y="48" font-size="20">Браузер пользователя</text>
+    <text x="133" y="72" font-size="20">Каталог и админка</text>
+  </g>
+  <g id="chrome" transform="translate(658 88)">
+    <rect width="250" height="106" rx="12" fill="#e9e1f8" stroke="#9673a6" stroke-width="1.5"/>
+    <text x="125" y="36" font-size="19">Обработчик Windows</text>
+    <text x="125" y="60" font-size="19">Python и Selenium</text>
+    <text x="125" y="84" font-size="19">JavaScript в Chrome</text>
+  </g>
+  <g id="api" transform="translate(1004 88)">
+    <rect width="212" height="106" rx="12" fill="#f6f8fb" stroke="#8291a3" stroke-width="1.5"/>
+    <text x="106" y="35" font-size="18">Сайт и API X5</text>
+    <text x="106" y="59" font-size="18">Магазины и товары</text>
+    <text x="106" y="83" font-size="18">Цены по магазинам</text>
+  </g>
+  <g id="web" transform="translate(44 424)">
+    <rect width="558" height="44" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+    <text x="279" y="29" font-size="21" font-weight="bold">web</text>
+  </g>
+  <g id="web-stack" transform="translate(44 468)">
+    <rect width="558" height="98" fill="#f2f7ff" stroke="#6c8ebf" stroke-width="1.5"/>
+    <text x="279" y="32" font-size="19">Python и Django</text>
+    <text x="279" y="56" font-size="19">Показывает каталог и графики</text>
+    <text x="279" y="80" font-size="19">Сохраняет расписания и ручные задания</text>
+  </g>
+  <g id="scheduler" transform="translate(658 424)">
+    <rect width="558" height="44" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+    <text x="279" y="29" font-size="21" font-weight="bold">scheduler</text>
+  </g>
+  <g id="scheduler-stack" transform="translate(658 468)">
+    <rect width="558" height="98" fill="#f2f7ff" stroke="#6c8ebf" stroke-width="1.5"/>
+    <text x="279" y="32" font-size="19">Python и APScheduler</text>
+    <text x="279" y="56" font-size="19">Передает задания обработчику Windows</text>
+    <text x="279" y="80" font-size="19">Проверяет и сохраняет адреса и цены</text>
+  </g>
+  <g id="db" transform="translate(240 614)">
+    <path d="M0 22 C0 -7.33 780 -7.33 780 22 V116 C780 145.33 0 145.33 0 116 Z" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+    <path d="M0 22 C0 51.33 780 51.33 780 22" fill="none" stroke="#d6b656" stroke-width="1.5"/>
+    <text x="390" y="65" font-size="18">db  ·  PostgreSQL 17</text>
+    <text x="390" y="89" font-size="18">Магазины, задания, товары, цены и ссылки на фото</text>
+    <text x="390" y="113" font-size="18">Протокол PostgreSQL по TCP</text>
+  </g>
+  <path id="browser-cdn" d="M336 151 L232 151" fill="none" stroke="#3b4e65" stroke-width="2" marker-end="url(#end)"/>
+  <path id="browser-web" d="M469 194 L469 424" fill="none" stroke="#3b4e65" stroke-width="2" marker-end="url(#end)"/>
+  <path id="chrome-api" d="M908 151 L1004 151" fill="none" stroke="#3b4e65" stroke-width="2" marker-end="url(#end)"/>
+  <path id="chrome-scheduler" d="M783 194 L783 424" fill="none" stroke="#3b4e65" stroke-width="2" marker-end="url(#end)"/>
+  <path id="web-stack-db" d="M390 566 L390 622" fill="none" stroke="#3b4e65" stroke-width="2" marker-end="url(#end)"/>
+  <path id="scheduler-stack-db" d="M870 566 L870 622" fill="none" stroke="#3b4e65" stroke-width="2" marker-end="url(#end)"/>
+  <g id="cdn-request" transform="translate(240 115)">
+    <rect width="88" height="26" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+    <text x="44" y="19" font-size="17">HTTPS</text>
+  </g>
+  <g id="api-request" transform="translate(912 115)">
+    <rect width="88" height="26" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+    <text x="44" y="19" font-size="17">HTTPS</text>
+  </g>
+  <g id="docker" transform="translate(535 361)">
+    <rect width="190" height="26" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+    <text x="95" y="19" font-size="18" font-weight="bold">Docker Compose</text>
+  </g>
+  <g id="http" transform="translate(135 263)">
+    <rect width="322" height="50" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+    <text x="161" y="19" font-size="17">HTTP</text>
+    <text x="161" y="43" font-size="17">Страницы, формы и графики</text>
+  </g>
+  <g id="job" transform="translate(817 242)">
+    <rect width="360" height="26" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+    <text x="180" y="19" font-size="18" font-weight="bold">HTTP</text>
+  </g>
+  <g id="answer" transform="translate(800 281)">
+    <rect width="395" height="50" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+    <text x="197" y="19" font-size="17">GET /job · Получить задание</text>
+    <text x="197" y="43" font-size="17">POST /result/&lt;id&gt; · Передать результат</text>
+  </g>
+  <g id="read-db" transform="translate(397 577)">
+    <rect width="216" height="26" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+    <text x="108" y="19" font-size="17">Чтение и запись</text>
+  </g>
+  <g id="write-db" transform="translate(647 577)">
+    <rect width="216" height="26" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+    <text x="108" y="19" font-size="17">Чтение и запись</text>
+  </g>
+</svg>
