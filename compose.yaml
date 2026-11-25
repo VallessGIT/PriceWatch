@@ -1,0 +1,51 @@
+x-app-env: &app-env
+  PRICEWATCH_DB_PASSWORD: ${PRICEWATCH_DB_PASSWORD:-}
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pricewatch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      PRICEWATCH_DB_PASSWORD: ${PRICEWATCH_DB_PASSWORD:-}
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        chown postgres:postgres /run/pricewatch
+        export POSTGRES_PASSWORD=$${POSTGRES_PASSWORD:-$$(cat /proc/sys/kernel/random/uuid)}
+        exec docker-entrypoint.sh postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+      - db_password:/run/pricewatch
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "pricewatch", "-d", "pricewatch"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PRICEWATCH_PORT:-8011}:8000"
+    environment: *app-env
+    volumes:
+      - db_password:/run/pricewatch:ro
+    command: sh -c "python manage.py migrate --noinput && exec python manage.py runserver 0.0.0.0:8000 --noreload"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/admin/login/', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+
+volumes:
+  db_password:
+  postgres_data:
