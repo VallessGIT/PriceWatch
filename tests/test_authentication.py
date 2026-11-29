@@ -96,7 +96,7 @@ def test_authenticated_user_is_redirected_from_login(client, user, method):
 def test_logout_ends_session_and_shows_success(client, user):
     client.force_login(user)
     response = client.post(reverse('accounts:logout'), follow=True)
-    assert response.redirect_chain == [(reverse('home'), 302)]
+    assert response.redirect_chain == [(reverse('accounts:login'), 302)]
     assert '_auth_user_id' not in client.session
     assert not response.context['user'].is_authenticated
     assert 'Вы вышли из аккаунта' in response.content.decode()

@@ -79,6 +79,15 @@ summary { cursor: pointer; }
 .login-page .form-error .errorlist { margin: 0; }
 .login-page form > .primary { margin-top: 36px; }
 .login-page .form-error + .primary { margin-top: 0; }
+.panel { padding: 24px; background: white; border: 1px solid #dce3e7; border-radius: 8px; }
+.profile-details { margin: 24px 0; }
+.profile-details dt { color: #667580; font-size: 14px; }
+.profile-details dd { margin: 0 0 16px; overflow-wrap: anywhere; }
+.table-scroll { overflow-x: auto; }
+table { min-width: 520px; width: 100%; border-collapse: collapse; text-align: left; }
+th, td { padding: 12px; border-bottom: 1px solid #dce3e7; overflow-wrap: anywhere; }
+.pagination { margin-top: 20px; gap: 16px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 540px) {
     .site-header { padding: 16px; }

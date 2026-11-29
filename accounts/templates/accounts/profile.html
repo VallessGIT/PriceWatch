@@ -1,0 +1,14 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Личный кабинет | PriceWatch{% endblock %}
+{% block content %}
+<section class="auth-card">
+    <h1>Личный кабинет</h1>
+    <p class="muted">Данные вашего аккаунта</p>
+    <dl class="profile-details">
+        <dt>Имя пользователя</dt><dd>{{ user.get_username }}</dd>
+        <dt>Роль</dt><dd>{% if user.is_staff %}Администратор{% else %}Пользователь{% endif %}</dd>
+        <dt>Дата регистрации</dt><dd>{{ user.date_joined|date:'d.m.Y' }}</dd>
+    </dl>
+    <a class="button full" href="{% url 'home' %}">На главную</a>
+</section>
+{% endblock %}
