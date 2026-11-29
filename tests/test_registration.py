@@ -23,7 +23,7 @@ def test_registration_creates_regular_user_with_hashed_password(client, registra
     response = client.post(reverse('accounts:register'), {
         **registration_data, 'is_staff': 'on', 'is_superuser': 'on',
     }, follow=True)
-    assert response.redirect_chain == [(reverse('home'), 302)]
+    assert response.redirect_chain == [(reverse('accounts:login'), 302)]
     user = get_user_model().objects.get(username='reader')
     assert user.check_password(PASSWORD)
     assert user.password != PASSWORD

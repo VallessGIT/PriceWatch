@@ -7,7 +7,10 @@
     {% if user.is_authenticated %}
         <p>Вы вошли как <strong>{{ user.get_username }}</strong></p>
     {% else %}
-        <a class="button primary" href="{% url 'accounts:register' %}">Создать аккаунт</a>
+        <div class="actions">
+            <a class="button primary" href="{% url 'accounts:login' %}">Войти</a>
+            <a class="button" href="{% url 'accounts:register' %}">Создать аккаунт</a>
+        </div>
     {% endif %}
 </section>
 {% endblock %}

@@ -1,4 +1,5 @@
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.core.exceptions import ValidationError
 
 
 class RegistrationForm(UserCreationForm):
@@ -14,3 +15,25 @@ class RegistrationForm(UserCreationForm):
             'password2': 'Введите пароль еще раз',
         }.items():
             self.fields[name].widget.attrs['placeholder'] = placeholder
+
+
+class LoginForm(AuthenticationForm):
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        'invalid_login': 'Неверное имя пользователя или пароль',
+    }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.label_suffix = ''
+        self.fields['username'].widget.attrs['placeholder'] = 'Введите имя пользователя'
+        self.fields['password'].widget.attrs['placeholder'] = 'Введите пароль'
+
+    def clean(self):
+        try:
+            return super().clean()
+        except ValidationError:
+            self.fields['password'].widget.attrs.update({
+                'aria-invalid': 'true', 'aria-describedby': 'login-errors',
+            })
+            raise

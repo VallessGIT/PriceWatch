@@ -9,6 +9,6 @@
         {% include 'accounts/form_fields.html' %}
         <button class="button primary full" type="submit">Создать аккаунт</button>
     </form>
-    <p class="form-footer"><a href="{% url 'home' %}">Вернуться на главную</a></p>
+    <p class="form-footer">Уже есть аккаунт? <a href="{% url 'accounts:login' %}">Войти</a></p>
 </section>
 {% endblock %}
