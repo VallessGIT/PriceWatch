@@ -1,0 +1,81 @@
+:root {
+    font-family: Arial, sans-serif;
+    color: #1d2c37;
+    background: #f1f4f6;
+    line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: #246b53; text-decoration: none; }
+a:hover { text-decoration: underline; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #8fc8b4; outline-offset: 3px; }
+
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 20px max(24px, calc((100% - 1100px) / 2));
+    background: white;
+    border-bottom: 1px solid #dce3e7;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; font-size: 21px; font-weight: 700; color: #1d2c37; }
+.brand:hover { text-decoration: none; }
+nav { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; }
+.username { max-width: 180px; overflow-wrap: anywhere; }
+main { max-width: 1150px; margin: 0 auto; padding: 32px 24px; }
+h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.2; }
+.muted, .help { color: #667580; }
+.muted { margin: 0 0 28px; }
+.auth-card { max-width: 480px; margin: 16px auto; padding: 32px; background: white; border: 1px solid #dce3e7; border-radius: 8px; }
+.field { margin-bottom: 20px; }
+label { display: block; margin-bottom: 8px; font-size: 14px; }
+input { width: 100%; min-height: 44px; padding: 10px 12px; color: #1d2c37; background: white; border: 1px solid #cbd5db; border-radius: 6px; }
+input[aria-invalid="true"] { border-color: #a73c40; background: #fff8f8; }
+.help { margin-top: 6px; font-size: 13px; }
+.help ul { padding-left: 20px; }
+summary { cursor: pointer; }
+.errorlist { margin: 6px 0 0; padding: 0; list-style: none; color: #a73c40; font-size: 14px; }
+.form-error { margin-bottom: 20px; }
+.button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 10px 20px; border: 1px solid #cbd5db; border-radius: 6px; background: white; color: #1d2c37; font-weight: 600; }
+.button:hover { text-decoration: none; background: #edf5f0; }
+.primary { background: #246b53; border-color: #246b53; color: white; }
+.primary:hover { background: #1c5542; }
+.full { width: 100%; }
+.form-footer { margin: 24px 0 0; font-size: 14px; }
+.notice { margin: 0 auto 16px; max-width: 480px; padding: 12px 16px; background: #edf5f0; color: #246b53; border: 1px solid #c1dacb; border-radius: 6px; }
+.welcome { padding: 48px 0; }
+.auth-page { padding: 40px 24px; }
+.auth-page .site-header { max-width: 576px; min-height: 84px; margin: 0 auto; padding: 0 39px; flex-wrap: nowrap; border: 1px solid #dce3e7; border-radius: 10px 10px 0 0; }
+.auth-page nav { font-size: 14px; }
+.auth-page main { max-width: 576px; min-height: 676px; margin: 0 auto; padding: 0; background: white; border: 1px solid #dce3e7; border-top: 0; border-radius: 0 0 10px 10px; }
+.auth-page .auth-card { max-width: none; margin: 0; padding: 52px 63px 64px; border: 0; background: none; }
+.auth-page .muted { margin-bottom: 32px; }
+.auth-page .field { margin-bottom: 12px; }
+.auth-page label { color: #667580; }
+.auth-page input { height: 44px; border-color: #dce3e7; font-size: 15px; }
+.auth-page input[aria-invalid="true"] { border-color: #a73c40; background: #fceff0; }
+.auth-page input[aria-invalid="true"]:focus-visible { outline-color: #e8a8ad; }
+.auth-page .primary { min-height: 48px; font-size: 15px; }
+.auth-page .form-footer { color: #667580; font-size: 15px; }
+.auth-page .form-footer a { margin-left: 20px; font-weight: 600; }
+.auth-page .messages { padding: 16px 24px 0; }
+.auth-page .notice { margin-bottom: 0; }
+
+@media (max-width: 540px) {
+    .site-header { padding: 16px; }
+    nav { gap: 16px; font-size: 14px; }
+    main { padding: 24px 16px; }
+    .auth-card { margin: 0 auto; padding: 24px; }
+    h1 { font-size: 26px; }
+    .auth-page { padding: 16px; }
+    .auth-page .site-header { padding: 0 23px; }
+    .auth-page main { min-height: 0; }
+    .auth-page .auth-card { padding: 32px 23px 40px; }
+    .auth-page .form-footer a { display: inline-block; margin-left: 8px; }
+}

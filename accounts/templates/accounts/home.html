@@ -1,0 +1,13 @@
+{% extends 'accounts/base.html' %}
+{% block title %}Каталог | PriceWatch{% endblock %}
+{% block content %}
+<section class="welcome">
+    <h1>Каталог готовится</h1>
+    <p class="muted">Здесь появятся товары и история цен</p>
+    {% if user.is_authenticated %}
+        <p>Вы вошли как <strong>{{ user.get_username }}</strong></p>
+    {% else %}
+        <a class="button primary" href="{% url 'accounts:register' %}">Создать аккаунт</a>
+    {% endif %}
+</section>
+{% endblock %}

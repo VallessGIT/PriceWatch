@@ -1,0 +1,14 @@
+{% extends 'accounts/auth.html' %}
+{% block title %}Регистрация | PriceWatch{% endblock %}
+{% block content %}
+<section class="auth-card" aria-labelledby="form-title">
+    <h1 id="form-title">Регистрация</h1>
+    <p class="muted">Создайте аккаунт PriceWatch</p>
+    <form method="post">
+        {% csrf_token %}
+        {% include 'accounts/form_fields.html' %}
+        <button class="button primary full" type="submit">Создать аккаунт</button>
+    </form>
+    <p class="form-footer"><a href="{% url 'home' %}">Вернуться на главную</a></p>
+</section>
+{% endblock %}
