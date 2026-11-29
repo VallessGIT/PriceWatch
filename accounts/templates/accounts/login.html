@@ -3,8 +3,8 @@
 {% block title %}Вход | PriceWatch{% endblock %}
 {% block content %}
 <section class="auth-card" aria-labelledby="form-title">
-    <h1 id="form-title">Вход</h1>
-    <p class="muted">Войдите в свой аккаунт</p>
+    <h1 id="form-title">{% block form_heading %}Вход{% endblock %}</h1>
+    <p class="muted">{% block form_description %}Войдите в свой аккаунт{% endblock %}</p>
     <form method="post">
         {% csrf_token %}
         {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
@@ -12,8 +12,8 @@
         {% if form.non_field_errors %}
             <section id="login-errors" class="form-error" role="alert">{{ form.non_field_errors }}</section>
         {% endif %}
-        <button class="button primary full" type="submit">Войти</button>
+        <button class="button primary full" type="submit">{% block submit_label %}Войти{% endblock %}</button>
     </form>
-    <p class="form-footer">Нет аккаунта? <a href="{% url 'accounts:register' %}">Зарегистрироваться</a></p>
+    {% block form_footer %}<p class="form-footer">Нет аккаунта? <a href="{% url 'accounts:register' %}">Зарегистрироваться</a></p>{% endblock %}
 </section>
 {% endblock %}

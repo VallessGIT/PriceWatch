@@ -1,0 +1,9 @@
+{% extends 'accounts/login.html' %}
+{% block title %}Вход в админку | PriceWatch{% endblock %}
+{% block form_heading %}Вход в админку{% endblock %}
+{% block form_description %}Для управления данными PriceWatch{% endblock %}
+{% block submit_label %}Войти в админку{% endblock %}
+{% block form_footer %}
+    <p class="form-footer">Доступ только для администраторов</p>
+    {% if user.is_authenticated %}<p class="help">Сейчас вы вошли как {{ user.get_username }}</p>{% endif %}
+{% endblock %}

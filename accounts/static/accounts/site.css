@@ -38,6 +38,9 @@ h1 { margin: 0 0 8px; font-size: 30px; line-height: 1.2; }
 .muted { margin: 0 0 28px; }
 .auth-card { max-width: 480px; margin: 16px auto; padding: 32px; background: white; border: 1px solid #dce3e7; border-radius: 8px; }
 .field { margin-bottom: 20px; }
+.password-field { position: relative; }
+.password-field input { padding-right: 90px; }
+.password-toggle { position: absolute; top: 2px; right: 4px; min-height: 40px; padding: 8px; border: 0; background: none; color: #246b53; font-size: 13px; }
 label { display: block; margin-bottom: 8px; font-size: 14px; }
 input { width: 100%; min-height: 44px; padding: 10px 12px; color: #1d2c37; background: white; border: 1px solid #cbd5db; border-radius: 6px; }
 input[aria-invalid="true"] { border-color: #a73c40; background: #fff8f8; }

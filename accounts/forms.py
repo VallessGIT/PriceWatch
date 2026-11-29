@@ -1,3 +1,4 @@
+from django.contrib.admin.forms import AdminAuthenticationForm
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.core.exceptions import ValidationError
 
@@ -37,3 +38,10 @@ class LoginForm(AuthenticationForm):
                 'aria-invalid': 'true', 'aria-describedby': 'login-errors',
             })
             raise
+
+
+class AdminLoginForm(AdminAuthenticationForm, LoginForm):
+    error_messages = {
+        **AdminAuthenticationForm.error_messages,
+        'invalid_login': 'Проверьте имя, пароль и права администратора',
+    }
