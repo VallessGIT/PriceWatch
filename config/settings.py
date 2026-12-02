@@ -14,14 +14,13 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = [
     host.strip()
-    for host in os.environ.get(
-        'DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,[::1]'
-    ).split(',')
+    for host in os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1,[::1]').split(',')
     if host.strip()
 ]
 
 INSTALLED_APPS = [
     'accounts',
+    'prices',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',

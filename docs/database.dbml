@@ -1,0 +1,223 @@
+Table prices_city {
+  id bigint [pk, increment]
+  name varchar(120) [not null, unique]
+}
+
+Table prices_collectionpoint {
+  id bigint [pk, increment]
+  name varchar(200) [not null]
+  address varchar(300) [not null]
+  fulfillment varchar(12) [not null]
+  context_confirmed boolean [not null]
+  enabled boolean [not null]
+  category_url varchar(600) [not null]
+  transport varchar(12) [not null]
+  context_marker varchar(300) [not null]
+  updated_at timestamptz [not null]
+  city_id bigint
+  source_store_id varchar(100) [not null]
+  is_demo boolean [not null]
+  coordinates jsonb
+}
+
+Table prices_collectionschedule {
+  id bigint [pk, increment]
+  enabled boolean [not null]
+  kind varchar(12) [not null]
+  interval_minutes integer [not null]
+  daily_time time [not null]
+  next_run_at timestamptz
+  point_id bigint [not null, unique]
+  ends_at timestamptz
+
+  // CHECK (interval_minutes >= 0)
+}
+
+Table prices_collectionrun {
+  id bigint [pk, increment]
+  trigger varchar(12) [not null]
+  status varchar(12) [not null]
+  requested_at timestamptz [not null]
+  started_at timestamptz
+  finished_at timestamptz
+  product_count integer [not null]
+  error text [not null]
+  input_digest varchar(64) [not null]
+  source_label varchar(500) [not null]
+  context_snapshot jsonb [not null]
+  point_id bigint [not null]
+  requested_by_id integer
+
+  // CHECK (product_count >= 0)
+  // UNIQUE (point_id) WHERE status IN ('queued', 'running')
+}
+
+Table prices_priceobservation {
+  id bigint [pk, increment]
+  observed_at timestamptz [not null]
+  price numeric(12,2)
+  old_price numeric(12,2)
+  unit varchar(80) [not null]
+  unit_price varchar(200) [not null]
+  package varchar(200) [not null]
+  promotion varchar(500) [not null]
+  conditional boolean [not null]
+  available boolean [not null]
+  timestamp_origin varchar(30) [not null]
+  point_id bigint [not null]
+  run_id bigint [not null]
+  product_id bigint [not null]
+  quality_note varchar(300) [not null]
+  correction jsonb [not null]
+  source_details jsonb [not null]
+
+  indexes {
+    (run_id, product_id, unit, package, conditional, promotion) [unique]
+  }
+
+  // CHECK (price > 0)
+  // CHECK (old_price > 0)
+}
+
+Table prices_product {
+  id bigint [pk, increment]
+  source_id varchar(64) [not null, unique]
+  url varchar(600) [not null]
+  name varchar(500) [not null]
+  search_name varchar(500) [not null]
+  category varchar(500) [not null]
+  description text [not null]
+  attributes jsonb [not null]
+  image_source varchar(1000) [not null]
+}
+
+Table prices_shop {
+  page_id integer [pk]
+  city varchar(120) [not null]
+  address varchar(300) [not null]
+  name varchar(200) [not null]
+  store_id varchar(100) [not null]
+  synced_at timestamptz
+  coordinates jsonb
+
+  // CHECK (page_id >= 0)
+}
+
+Table prices_directorysync {
+  id bigint [pk, increment]
+  pending boolean [not null]
+  failed boolean [not null]
+}
+
+Table auth_user {
+  id integer [pk, increment]
+  password varchar(128) [not null]
+  last_login timestamptz
+  is_superuser boolean [not null]
+  username varchar(150) [not null, unique]
+  first_name varchar(150) [not null]
+  last_name varchar(150) [not null]
+  email varchar(254) [not null]
+  is_staff boolean [not null]
+  is_active boolean [not null]
+  date_joined timestamptz [not null]
+}
+
+Table auth_user_groups {
+  id bigint [pk, increment]
+  user_id integer [not null]
+  group_id integer [not null]
+
+  indexes {
+    (user_id, group_id) [unique]
+  }
+}
+
+Table auth_group {
+  id integer [pk, increment]
+  name varchar(150) [not null, unique]
+}
+
+Table auth_group_permissions {
+  id bigint [pk, increment]
+  group_id integer [not null]
+  permission_id integer [not null]
+
+  indexes {
+    (group_id, permission_id) [unique]
+  }
+}
+
+Table auth_permission {
+  id integer [pk, increment]
+  name varchar(255) [not null]
+  content_type_id integer [not null]
+  codename varchar(100) [not null]
+
+  indexes {
+    (content_type_id, codename) [unique]
+  }
+}
+
+Table auth_user_user_permissions {
+  id bigint [pk, increment]
+  user_id integer [not null]
+  permission_id integer [not null]
+
+  indexes {
+    (user_id, permission_id) [unique]
+  }
+}
+
+Table django_content_type {
+  id integer [pk, increment]
+  app_label varchar(100) [not null]
+  model varchar(100) [not null]
+
+  indexes {
+    (app_label, model) [unique]
+  }
+}
+
+Table django_admin_log {
+  id integer [pk, increment]
+  action_time timestamptz [not null]
+  object_id text
+  object_repr varchar(200) [not null]
+  action_flag smallint [not null]
+  change_message text [not null]
+  content_type_id integer
+  user_id integer [not null]
+
+  // CHECK (action_flag >= 0)
+}
+
+Table django_session {
+  session_key varchar(40) [pk]
+  session_data text [not null]
+  expire_date timestamptz [not null]
+}
+
+Table django_migrations {
+  id bigint [pk, increment]
+  app varchar(255) [not null]
+  name varchar(255) [not null]
+  applied timestamptz [not null]
+}
+
+Ref: prices_collectionpoint.city_id > prices_city.id
+Ref: prices_collectionpoint.id - prices_collectionschedule.point_id
+Ref: prices_collectionrun.point_id > prices_collectionpoint.id
+Ref: prices_collectionrun.requested_by_id > auth_user.id
+Ref: prices_priceobservation.point_id > prices_collectionpoint.id
+Ref: prices_priceobservation.product_id > prices_product.id
+Ref: prices_priceobservation.run_id > prices_collectionrun.id
+Ref: auth_user_groups.group_id > auth_group.id
+Ref: auth_user_groups.user_id > auth_user.id
+Ref: auth_group_permissions.group_id > auth_group.id
+Ref: auth_group_permissions.permission_id > auth_permission.id
+Ref: auth_permission.content_type_id > django_content_type.id
+Ref: auth_user_user_permissions.permission_id > auth_permission.id
+Ref: auth_user_user_permissions.user_id > auth_user.id
+Ref: django_admin_log.content_type_id > django_content_type.id
+Ref: django_admin_log.user_id > auth_user.id
