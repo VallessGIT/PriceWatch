@@ -24,7 +24,7 @@ def positive_id(value):
         raise Http404('Некорректный идентификатор.') from error
 
 
-def selection(request):
+def selection(request, *, product=None):
     city_id = positive_id(request.GET['city']) if request.GET.get('city') else None
     if city_id:
         get_object_or_404(City, pk=city_id)
@@ -44,28 +44,31 @@ def selection(request):
         points = points.filter(fulfillment=fulfillment)
         selectable_points = selectable_points.filter(fulfillment=fulfillment)
     history = PriceObservation.objects.filter(point_id=OuterRef('pk'))
+    if product is not None:
+        selectable_points = selectable_points.filter(Exists(history.filter(product=product)))
 
     if request.GET.get('point'):
         point = get_object_or_404(points, pk=positive_id(request.GET['point']))
     else:
         preferred_points = selectable_points.filter(context_confirmed=True, is_demo=False)
-        preferred_points = (
-            preferred_points.filter(Exists(history))
-            .annotate(
-                collections=Count(
-                    'runs',
-                    filter=Q(
-                        runs__status__in=['success', 'partial'],
-                        runs__finished_at__gte=period_window('30')[0],
-                    ),
+        if product is None:
+            preferred_points = (
+                preferred_points.filter(Exists(history))
+                .annotate(
+                    collections=Count(
+                        'runs',
+                        filter=Q(
+                            runs__status__in=['success', 'partial'],
+                            runs__finished_at__gte=period_window('30')[0],
+                        ),
+                    )
                 )
+                .order_by('-collections', 'city__name', 'name', 'pk')
             )
-            .order_by('-collections', 'city__name', 'name', 'pk')
-        )
         point = preferred_points.first() or selectable_points.first()
     return {
         'cities': City.objects.filter(pk__in=catalog_points.values('city_id')),
-        'points': catalog_points,
+        'points': selectable_points if product is not None else catalog_points,
         'point': point,
         'city_id': city_id,
         'available_modes': available_modes,
@@ -155,8 +158,7 @@ def period_window(period):
 
 def product_context(request, pk, *, chart_only=False):
     product = get_object_or_404(Product, pk=pk)
-    context = selection(request)
-    context['points'] = context['points'].filter(observations__product=product).distinct()
+    context = selection(request, product=product)
     point = context['point']
     observations = (
         product.observations.filter(point=point) if point else PriceObservation.objects.none()
