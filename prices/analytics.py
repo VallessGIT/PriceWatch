@@ -14,6 +14,7 @@ from matplotlib.path import Path
 def frame_for(observations):
     rows = [
         {
+            'id': item.pk,
             'time': item.observed_at,
             'price': float(item.price)
             if item.price is not None and not item.quality_note
@@ -21,11 +22,11 @@ def frame_for(observations):
         }
         for item in observations
     ]
-    frame = pd.DataFrame(rows, columns=['time', 'price'])
+    frame = pd.DataFrame(rows, columns=['id', 'time', 'price'])
     if not frame.empty:
         frame['time'] = pd.to_datetime(frame['time'], utc=True)
         frame['price'] = pd.to_numeric(frame['price'], errors='coerce')
-        frame = frame.sort_values('time', kind='stable')
+        frame = frame.sort_values(['time', 'id'])
     return frame
 
 
