@@ -1,0 +1,22 @@
+{% if directory and perms.prices.change_collectionpoint %}
+    <details class="management-fold" {% if sync.pending or sync.failed or not directory.updated %}open{% endif %}>
+        <summary>Справочник магазинов</summary>
+        <form method="post" class="directory-sync" action="{% url 'admin:prices_sync_shops' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button class="button" type="submit" title="Обновить города и магазины" aria-label="Обновить города и магазины" {% if sync.pending %}disabled{% endif %}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>Обновить список</button>
+            <span class="help">
+                {% if sync.pending %}
+                    Список обновляется…
+                {% elif sync.failed %}
+                    Не удалось обновить список. Попробуйте позже.
+                {% endif %}
+                {% if directory.updated %}
+                    Городов {{ directory.cities }} · Магазинов {{ directory.shops }} · Обновлено {{ directory.updated|date:'d.m.Y H:i' }}
+                {% elif not sync.pending %}
+                    Нажмите «Обновить список», чтобы загрузить адреса магазинов.
+                {% endif %}
+            </span>
+        </form>
+    </details>
+{% endif %}

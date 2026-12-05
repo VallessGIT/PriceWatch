@@ -19,6 +19,7 @@
             <button class="button" type="submit">Найти</button>
         </form>
     {% endif %}
+    {% include 'management/directory.html' %}
     {% if management_filters %}
         <details class="management-filters management-fold">
             <summary>Фильтры{% if cl.has_active_filters %} · применены{% endif %}</summary>

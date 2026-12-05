@@ -21,7 +21,7 @@ ALLOWED_HOSTS = [
 INSTALLED_APPS = [
     'accounts',
     'prices',
-    'django.contrib.admin',
+    'prices.admin_site.PriceWatchAdminConfig',
     'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',

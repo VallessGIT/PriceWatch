@@ -8,6 +8,7 @@
                 <p class="help">{{ collection_point.store_label }}</p>
             {% endif %}
         </div>
+        <a class="back-link" href="{% url 'admin:prices_collectionschedule_changelist' %}">Все расписания</a>
     </div>
     <form method="post" id="schedule-form" data-schedule-form>
         {% csrf_token %}
@@ -99,14 +100,24 @@
                         </dd>
                     </dl>
                 {% endif %}
+                {% if can_collect %}
+                    <button class="button full" type="submit" form="run-now" {% if collection_active %}disabled{% endif %}>{% if collection_active %}Ожидаем цены{% else %}Запустить сейчас{% endif %}</button>
+                {% endif %}
             </section>
         </div>
         {% if has_change_permission or add %}
             <div class="actions schedule-actions">
                 <button class="button primary" type="submit" name="_continue" value="1">Сохранить</button>
+                <a class="button" href="{% url 'admin:prices_collectionschedule_changelist' %}">Отменить</a>
             </div>
         {% endif %}
     </form>
+    {% if can_collect %}
+        <form id="run-now" method="post" action="{% url 'admin:prices_collectionpoint_collect' collection_point.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+        </form>
+    {% endif %}
     {% if schedule %}
         <details class="management-fold run-journal">
             <summary>Журнал запусков</summary>
@@ -167,4 +178,5 @@
             </div>
         </details>
     {% endif %}
+    {% include 'management/directory.html' %}
 {% endblock %}

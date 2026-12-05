@@ -61,8 +61,16 @@
                 <button class="button primary" type="submit" name="_save">Сохранить</button>
             {% endif %}
             <a class="button" href="{{ management_list_url }}">{% if has_change_permission or add %}Отменить{% else %}Назад{% endif %}</a>
+            {% if can_collect %}
+                <button class="button" type="submit" form="collect-now" {% if collection_active %}disabled{% endif %}>{% if collection_active %}Ожидаем цены{% else %}Собрать сейчас{% endif %}</button>
+            {% endif %}
         </div>
     </form>
+    {% if can_collect %}
+        <form id="collect-now" method="post" action="{% url 'admin:prices_collectionpoint_collect' original.pk %}">
+            {% csrf_token %}
+        </form>
+    {% endif %}
     {% if change %}
         <div class="actions management-links-row">
             <a href="{{ management_history_url }}">Изменения</a>
@@ -74,4 +82,5 @@
             {% endif %}
         </div>
     {% endif %}
+    {% include 'management/directory.html' %}
 {% endblock %}
