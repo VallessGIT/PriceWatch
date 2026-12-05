@@ -1,0 +1,26 @@
+{% extends 'management/base.html' %}
+{% block management_content %}
+    <div class="management-title">
+        <h1>Удаление записи</h1>
+    </div>
+    <section class="panel management-confirm">
+        <p>{{ object }}</p>
+        {% if perms_lacking or protected %}
+            <p class="collection-error">Удаление недоступно. У записи есть связанные данные или недостаточно прав.</p>
+            <a class="button" href="../change/">Назад</a>
+        {% else %}
+            <p class="help">Будут удалены запись и связанные объекты.</p>
+            <ul>
+                {{ deleted_objects|unordered_list }}
+            </ul>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="post" value="yes">
+                <div class="actions">
+                    <button type="submit" class="button danger-button">Удалить</button>
+                    <a class="button" href="../change/">Отменить</a>
+                </div>
+            </form>
+        {% endif %}
+    </section>
+{% endblock %}

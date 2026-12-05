@@ -1,0 +1,13 @@
+{% extends 'management/base.html' %}
+{% block management_content %}
+    <div class="management-title">
+        <h1>Управление</h1>
+    </div>
+    <div class="management-dashboard">
+        {% for item in management_nav %}
+            <a class="panel" href="{{ item.url }}">{{ item.title }} <span aria-hidden="true">›</span></a>
+        {% empty %}
+            <p class="help">Нет доступных разделов</p>
+        {% endfor %}
+    </div>
+{% endblock %}

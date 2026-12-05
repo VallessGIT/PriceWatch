@@ -1,0 +1,77 @@
+{% extends 'management/base.html' %}
+{% block management_content %}
+    <a class="back-link" href="{{ management_list_url }}">‹ {{ opts.verbose_name_plural|capfirst }}</a>
+    <div class="management-title">
+        <div>
+            <h1>{% if add and opts.model_name == 'collectionpoint' %}Выберите магазин{% elif add and opts.model_name == 'user' %}Новый пользователь{% elif add and opts.model_name == 'group' %}Новая группа{% elif add %}Добавить {{ opts.verbose_name }}{% else %}{{ opts.verbose_name|capfirst }}{% endif %}</h1>
+        </div>
+    </div>
+    {% if opts.model_name == 'product' and original %}
+        <img class="product-photo management-product-photo" src="{{ original.photo_url }}" alt="{{ original.name }}" width="100" height="112">
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" class="management-form" novalidate>
+        {% csrf_token %}
+        {% if errors %}
+            <div class="collection-error form-errors" role="alert" tabindex="-1">
+                <p>Проверьте поля формы.</p>
+                {{ adminform.form.non_field_errors }}
+            </div>
+        {% endif %}
+        {% for hidden in adminform.form.hidden_fields %}
+            {{ hidden }}
+        {% endfor %}
+        {% for group in management_groups %}
+            <section class="panel management-fieldset">
+                {% if group.name %}
+                    <h2>{{ group.name }}</h2>
+                {% endif %}
+                <div class="management-fields">
+                    {% for field in group.fields %}
+                        <div class="field {% if field.name == 'store' %}wide-field{% endif %}">
+                            {% if field.readonly %}
+                                <span class="field-label">{{ field.label }}</span>
+                                <div class="readonly-value">{{ field.value }}</div>
+                            {% elif field.name == 'permissions' or field.name == 'user_permissions' %}
+                                <details class="management-fold" {% if field.bound.errors %}open{% endif %}>
+                                    <summary>{{ field.bound.label }}</summary>
+                                    {{ field.bound }}
+                                    {{ field.bound.errors }}
+                                    {% if field.bound.help_text %}<div class="help field-help">{{ field.bound.help_text|safe }}</div>{% endif %}
+                                </details>
+                            {% elif field.checkbox %}
+                                <label class="management-checkbox">{{ field.bound }}<span>{{ field.bound.label }}</span></label>
+                                {{ field.bound.errors }}
+                            {% else %}
+                                {% if field.name == 'store' %}<label for="id_store">Адрес магазина</label>{% else %}{{ field.bound.label_tag }}{% endif %}
+                                {{ field.bound }}
+                                {{ field.bound.errors }}
+                                {% if field.bound.help_text %}
+                                    <div class="help field-help">
+                                        {{ field.bound.help_text|safe }}
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endfor %}
+        <div class="actions management-form-actions">
+            {% if has_change_permission or add %}
+                <button class="button primary" type="submit" name="_save">Сохранить</button>
+            {% endif %}
+            <a class="button" href="{{ management_list_url }}">{% if has_change_permission or add %}Отменить{% else %}Назад{% endif %}</a>
+        </div>
+    </form>
+    {% if change %}
+        <div class="actions management-links-row">
+            <a href="{{ management_history_url }}">Изменения</a>
+            {% if management_password_url %}
+                <a href="{{ management_password_url }}">Сменить пароль</a>
+            {% endif %}
+            {% if has_delete_permission %}
+                <a class="danger-button" href="{{ management_delete_url }}">Удалить</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

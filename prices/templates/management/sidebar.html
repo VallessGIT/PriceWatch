@@ -1,0 +1,11 @@
+<aside class="management-sidebar" aria-label="Управление">
+    <details open>
+        <summary>Разделы админки</summary>
+        <div class="management-links">
+            <span class="eyebrow">УПРАВЛЕНИЕ</span>
+            {% for item in management_nav %}
+                <a href="{{ item.url }}" {% if item.active %}aria-current="page"{% endif %}>{{ item.title }}</a>
+            {% endfor %}
+        </div>
+    </details>
+</aside>

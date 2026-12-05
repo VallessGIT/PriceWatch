@@ -1,0 +1,63 @@
+{% extends 'management/base.html' %}
+{% block management_content %}
+    <a class="back-link" href="../change/">‹ Вернуться к записи</a>
+    <div class="management-title">
+        <h1>Изменения</h1>
+    </div>
+    <section class="panel management-table">
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>
+                            Время
+                        </th>
+                        <th>
+                            Пользователь
+                        </th>
+                        <th>
+                            Изменение
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for action in action_list %}
+                        <tr>
+                            <td data-label="Время">
+                                {{ action.action_time|date:'d.m.Y H:i' }}
+                            </td>
+                            <td data-label="Пользователь">
+                                {{ action.user }}
+                            </td>
+                            <td data-label="Изменение">
+                                {{ action.get_change_message }}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="3" class="empty-state">
+                                Изменений пока нет
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% if pagination_required %}
+        <nav class="pagination actions" aria-label="Страницы изменений">
+            <span class="help">Страница {{ action_list.number }} из {{ action_list.paginator.num_pages }}</span>
+            <div class="page-buttons">
+                {% for number in page_range %}
+                    {% if number == action_list.paginator.ELLIPSIS %}
+                        <span>{{ number }}</span>
+                    {% else %}
+                        <a class="button {% if number == action_list.number %}primary{% endif %}"
+                           href="?{{ page_var }}={{ number }}"
+                           {% if number == action_list.number %}aria-current="page"{% endif %}>{{ number }}</a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </nav>
+    {% endif %}
+{% endblock %}

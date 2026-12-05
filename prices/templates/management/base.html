@@ -1,0 +1,22 @@
+{% extends 'accounts/base.html' %}
+{% block title %}{{ title }}
+    · PriceWatch{% endblock %}
+{% block body_class %}management-page{% endblock %}
+{% block navigation %}
+    <span class="admin-heading">Администрирование</span>
+    <a href="{% url 'home' %}">Открыть сайт</a>
+    <a href="{% url 'accounts:profile' %}">Профиль</a>
+    <form class="logout-form" method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button class="nav-button" type="submit">Выйти</button>
+    </form>
+{% endblock %}
+{% block content %}
+    <div class="management-layout">
+        {% include 'management/sidebar.html' %}
+        <section class="management-main">
+            {% block management_content %}
+            {% endblock %}
+        </section>
+    </div>
+{% endblock %}

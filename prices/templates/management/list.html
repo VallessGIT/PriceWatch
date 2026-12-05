@@ -1,0 +1,89 @@
+{% extends 'management/base.html' %}
+{% block management_content %}
+    <div class="management-title">
+        <div>
+            <h1>{{ opts.verbose_name_plural|capfirst }}</h1>
+            <p class="help">Записей {{ cl.result_count }}{% if cl.query or cl.has_active_filters %} · <a href="{{ request.path }}">Сбросить все</a>{% endif %}</p>
+        </div>
+        {% if has_add_permission %}
+            <a class="button primary" href="add/">Добавить</a>
+        {% endif %}
+    </div>
+    {% if cl.search_fields %}
+        <form method="get" class="catalog-toolbar management-search" role="search">
+            {% for key,value in search_params %}
+                <input type="hidden" name="{{ key }}" value="{{ value }}">
+            {% endfor %}
+            <label class="visually-hidden" for="management-q">Поиск</label>
+            <input id="management-q" type="search" name="q" value="{{ cl.query }}" placeholder="Поиск">
+            <button class="button" type="submit">Найти</button>
+        </form>
+    {% endif %}
+    {% if management_filters %}
+        <details class="management-filters management-fold">
+            <summary>Фильтры{% if cl.has_active_filters %} · применены{% endif %}</summary>
+            <div class="filter-grid">
+                {% for filter in management_filters %}
+                    <div>
+                        <h2>{{ filter.title|capfirst }}</h2>
+                        <div class="filter-options">
+                            {% for choice in filter.choices %}
+                                <a href="{{ choice.query_string }}" {% if choice.selected %}aria-current="true"{% endif %}>{{ choice.display }}</a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </details>
+    {% endif %}
+    <div class="panel management-table">
+        {% if management_rows %}
+            <div class="table-scroll" tabindex="0" role="region" aria-label="{{ opts.verbose_name_plural|capfirst }}">
+                <table>
+                    <thead>
+                        <tr>
+                            {% for header in management_headers %}
+                                <th scope="col">
+                                    {{ header }}
+                                </th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in management_rows %}
+                            <tr>
+                                {% for cell in row.cells %}
+                                    <td data-label="{{ cell.label }}">
+                                        {% if forloop.first %}
+                                            <a class="management-row-link" href="{{ row.url }}">{{ cell.value }}</a>
+                                        {% elif cell.status %}
+                                            <span class="tag {{ cell.tone }}">{{ cell.value }}</span>
+                                        {% else %}
+                                            {{ cell.value }}
+                                        {% endif %}
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">{% if cl.query or cl.has_active_filters %}Ничего не найдено{% else %}Записей пока нет{% endif %}</p>
+        {% endif %}
+    </div>
+    {% if cl.multi_page %}
+        <nav class="pagination actions" aria-label="Страницы">
+            <span class="help">Страница {{ cl.page_num }} из {{ cl.paginator.num_pages }}</span>
+            <div class="page-buttons">
+                {% for page in management_pages %}
+                    {% if page.url %}
+                        <a class="button {% if page.active %}primary{% endif %}" href="{{ page.url }}" {% if page.active %}aria-current="page"{% endif %}>{{ page.label }}</a>
+                    {% else %}
+                        <span>{{ page.label }}</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </nav>
+    {% endif %}
+{% endblock %}

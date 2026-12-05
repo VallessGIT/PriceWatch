@@ -1,0 +1,170 @@
+{% extends 'management/base.html' %}
+{% block title %}Расписание сбора · PriceWatch{% endblock %}
+{% block management_content %}
+    <div class="management-title">
+        <div>
+            <h1>Расписание сбора</h1>
+            {% if collection_point %}
+                <p class="help">{{ collection_point.store_label }}</p>
+            {% endif %}
+        </div>
+    </div>
+    <form method="post" id="schedule-form" data-schedule-form>
+        {% csrf_token %}
+        {% if adminform.form.errors %}
+            <div class="collection-error form-errors" role="alert">
+                Проверьте поля формы.
+                {{ adminform.form.non_field_errors }}
+            </div>
+        {% endif %}
+        <div class="management-settings">
+            <section class="panel">
+                <h2>Настройки</h2>
+                {% if has_change_permission or add %}
+                    <div class="field">
+                        {% if adminform.form.store %}
+                            <label for="id_store">Адрес магазина</label>
+                            {{ adminform.form.store }}
+                            {{ adminform.form.store.errors }}
+                        {% else %}
+                            <label for="id_point">Адрес магазина</label>
+                            {{ adminform.form.point }}
+                            {{ adminform.form.point.errors }}
+                        {% endif %}
+                        <p class="help">Одно расписание на весь каталог магазина.</p>
+                    </div>
+                    <fieldset class="schedule-kind">
+                        <legend>Повторять</legend>
+                        {{ adminform.form.kind }}
+                        {{ adminform.form.kind.errors }}
+                    </fieldset>
+                    <div class="interval-fields" data-interval-fields>
+                        <div class="field">
+                            <label for="id_interval">Интервал</label>
+                            {{ adminform.form.interval }}
+                            {{ adminform.form.interval.errors }}
+                        </div>
+                        <div class="field">
+                            <label for="id_interval_unit">Единица</label>
+                            {{ adminform.form.interval_unit }}
+                            {{ adminform.form.interval_unit.errors }}
+                        </div>
+                    </div>
+                    <div class="field" data-daily-fields>
+                        <label for="id_daily_time">Время</label>
+                        {{ adminform.form.daily_time }}
+                        {{ adminform.form.daily_time.errors }}
+                    </div>
+                {% else %}
+                    <p>{% if schedule.kind == 'daily' %}Ежедневно в {{ schedule.daily_time|time:'H:i' }}{% else %}Раз в {{ schedule.interval_minutes }} мин{% endif %}</p>
+                    {% if schedule.ends_at %}<p>Отключить после {{ schedule.ends_at|date:'d.m.Y, H:i' }}</p>{% endif %}
+                {% endif %}
+                <p class="help timezone-label">Московское время</p>
+            </section>
+            <section class="panel schedule-state">
+                <h2>Состояние</h2>
+                {% if has_change_permission or add %}
+                    <label class="switch-label">{{ adminform.form.enabled }}<span>Автоматический сбор</span></label>
+                    <details class="management-fold" {% if adminform.form.ends_at.value or adminform.form.ends_at.errors %}open{% endif %}>
+                        <summary>Срок действия</summary>
+                        <div class="field">
+                            <label for="id_ends_at">Отключить после</label>
+                            {{ adminform.form.ends_at }}
+                            {{ adminform.form.ends_at.errors }}
+                        </div>
+                    </details>
+                {% else %}
+                    <p>{% if schedule.enabled %}Включено{% else %}Выключено{% endif %}</p>
+                {% endif %}
+                {% if schedule %}
+                    <dl>
+                        <dt>Следующий запуск</dt>
+                        <dd>
+                            {% if schedule.next_run_at and schedule.enabled %}
+                                {{ schedule.next_run_at|date:'d.m, H:i' }}
+                            {% elif schedule.enabled %}
+                                Время уточняется
+                            {% else %}
+                                Не назначен
+                            {% endif %}
+                        </dd>
+                        <dt>Последний запуск</dt>
+                        <dd>
+                            {% if last_run %}
+                                <span class="tag {% if last_run.status == 'failed' %}increase{% endif %}">{{ last_run.get_status_display }}</span>
+                                {{ last_run.requested_at|date:'d.m, H:i' }}
+                            {% else %}
+                                Нет запусков
+                            {% endif %}
+                        </dd>
+                    </dl>
+                {% endif %}
+            </section>
+        </div>
+        {% if has_change_permission or add %}
+            <div class="actions schedule-actions">
+                <button class="button primary" type="submit" name="_continue" value="1">Сохранить</button>
+            </div>
+        {% endif %}
+    </form>
+    {% if schedule %}
+        <details class="management-fold run-journal">
+            <summary>Журнал запусков</summary>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>
+                                Запуск
+                            </th>
+                            <th>
+                                Тип
+                            </th>
+                            <th>
+                                Статус
+                            </th>
+                            <th>
+                                Товары
+                            </th>
+                            <th>
+                                Длительность
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for run in runs %}
+                            <tr>
+                                <td data-label="Запуск">
+                                    {{ run.requested_at|date:'d.m, H:i' }}
+                                </td>
+                                <td data-label="Тип">
+                                    {{ run.get_trigger_display }}
+                                </td>
+                                <td data-label="Статус">
+                                    <span class="tag {% if run.status == 'failed' %}increase{% endif %}">{{ run.get_status_display }}</span>
+                                </td>
+                                <td data-label="Товары">
+                                    {{ run.product_count }}
+                                </td>
+                                <td data-label="Длительность">
+                                    {% if run.duration != None %}
+                                        {{ run.duration }}
+                                        с
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="5" class="help">
+                                    Запусков пока нет
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    {% endif %}
+{% endblock %}

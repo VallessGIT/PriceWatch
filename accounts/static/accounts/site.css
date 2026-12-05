@@ -2052,6 +2052,89 @@ select {
   accent-color: var(--accent);
 }
 
+.directory-sync {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 18px;
+}
+
+.directory-sync .help {
+  margin: 0;
+}
+
+.directory-sync .button {
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.field:has(.store-fields) {
+  container-type: inline-size;
+}
+
+.store-fields {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.store-fields > div,
+.interval-fields .field {
+  min-width: 0;
+}
+
+@container (min-width: 455px) {
+  .store-fields {
+    grid-template-columns: minmax(160px, 32%) minmax(0, 1fr);
+  }
+}
+
+.management-table .tag,
+.management-title .tag {
+  white-space: nowrap;
+}
+
+.management-title .tag {
+  margin-top: 3px;
+}
+
+:is(.management-fields, .management-password) label:has(input[type=radio]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  margin: 0;
+}
+
+:is(.management-fields, .management-password) input[type=radio] {
+  flex: 0 0 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.management-settings .field > .help {
+  margin-bottom: 0;
+}
+
+.management-settings .field input:not([type=radio], [type=checkbox]) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.management-settings .field input:is([type=time], [type=datetime-local]) {
+  padding-inline: 8px;
+}
+
+.management-table td .management-row-link {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
 .management-sidebar summary {
   padding: 6px 10px;
   color: var(--accent);
