@@ -12,3 +12,5 @@ output
 backups
 .env.*
 media/
+*.dump
+*.tgz

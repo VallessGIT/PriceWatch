@@ -27,7 +27,9 @@ services:
       retries: 20
 
   web:
-    build: .
+    build: &app-build
+      context: .
+      target: app
     depends_on:
       db:
         condition: service_healthy
