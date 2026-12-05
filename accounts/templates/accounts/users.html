@@ -1,28 +1,61 @@
 {% extends 'accounts/base.html' %}
 {% block title %}Пользователи | PriceWatch{% endblock %}
 {% block content %}
-<section class="panel">
-    <h1>Пользователи</h1>
-    <p class="muted">Просмотр аккаунтов доступен администраторам</p>
-    <div class="table-scroll">
-        <table>
-            <caption class="visually-hidden">Зарегистрированные пользователи</caption>
-            <thead><tr><th scope="col">Имя</th><th scope="col">Роль</th><th scope="col">Регистрация</th></tr></thead>
-            <tbody>
-            {% for account in accounts %}
-                <tr><td>{{ account.username }}</td><td>{% if account.is_staff %}Администратор{% else %}Пользователь{% endif %}</td><td>{{ account.date_joined|date:'d.m.Y' }}</td></tr>
-            {% empty %}
-                <tr><td colspan="3">Пользователей нет</td></tr>
-            {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    {% if is_paginated %}
-        <nav class="pagination" aria-label="Страницы пользователей">
-            {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}">Назад</a>{% endif %}
-            <span>Страница {{ page_obj.number }} из {{ paginator.num_pages }}</span>
-            {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}">Далее</a>{% endif %}
-        </nav>
-    {% endif %}
-</section>
+    <section class="panel user-list">
+        <h1>Пользователи <span>{{ paginator.count }}</span></h1>
+        <div class="table-scroll">
+            <table>
+                <caption class="visually-hidden">Зарегистрированные пользователи</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">
+                            Имя
+                        </th>
+                        <th scope="col">
+                            Роль
+                        </th>
+                        <th scope="col">
+                            Регистрация
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for account in accounts %}
+                        <tr>
+                            <td data-label="Имя">
+                                {{ account.username }}
+                            </td>
+                            <td data-label="Роль">
+                                {% if account.is_staff %}
+                                    Администратор
+                                {% else %}
+                                    Пользователь
+                                {% endif %}
+                            </td>
+                            <td data-label="Регистрация">
+                                {{ account.date_joined|date:'d.m.Y' }}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="3">
+                                Пользователей нет
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if is_paginated %}
+            <nav class="pagination" aria-label="Страницы пользователей">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}">Назад</a>
+                {% endif %}
+                <span>Страница {{ page_obj.number }} из {{ paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}">Далее</a>
+                {% endif %}
+            </nav>
+        {% endif %}
+    </section>
 {% endblock %}

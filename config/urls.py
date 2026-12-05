@@ -8,6 +8,7 @@ admin.site.login_form = AdminLoginForm
 
 urlpatterns = [
     path('', TemplateView.as_view(template_name='accounts/home.html'), name='home'),
+    path('', include('prices.urls')),
     path('accounts/', include('accounts.urls')),
     path('admin/', admin.site.urls),
 ]

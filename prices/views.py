@@ -5,7 +5,7 @@ from urllib.parse import urlencode
 from django.core.paginator import Paginator
 from django.db.models import Count, Exists, OuterRef, Q, Subquery
 from django.http import Http404, HttpResponse, JsonResponse
-from django.shortcuts import get_object_or_404
+from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET
 
@@ -74,7 +74,8 @@ def selection(request):
     }
 
 
-def catalog_context(request):
+@require_GET
+def catalog(request):
     context = selection(request)
     point = context['point']
     query = request.GET.get('q', '').strip()[:200]
@@ -139,7 +140,7 @@ def catalog_context(request):
             ),
         }
     )
-    return context
+    return render(request, 'prices/catalog.html', context)
 
 
 def period_window(period):
@@ -242,6 +243,11 @@ def product_context(request, pk, *, chart_only=False):
         }
     )
     return context
+
+
+@require_GET
+def product_detail(request, pk):
+    return render(request, 'prices/product.html', product_context(request, pk))
 
 
 @require_GET

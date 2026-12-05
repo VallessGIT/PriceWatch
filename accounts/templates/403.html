@@ -1,9 +1,9 @@
 {% extends 'accounts/base.html' %}
 {% block title %}Доступ закрыт | PriceWatch{% endblock %}
 {% block content %}
-<section class="auth-card">
-    <h1>Доступ закрыт</h1>
-    <p class="muted">У вашего аккаунта нет прав для этой страницы</p>
-    <a class="button full" href="{% url 'home' %}">На главную</a>
-</section>
+    <section class="auth-card">
+        <h1>Доступ закрыт</h1>
+        <p class="muted">У вашего аккаунта нет прав для этой страницы</p>
+        <a class="button full" href="{% url 'home' %}">В каталог</a>
+    </section>
 {% endblock %}

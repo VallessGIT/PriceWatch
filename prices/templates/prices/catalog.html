@@ -1,0 +1,168 @@
+{% extends 'accounts/base.html' %}
+{% block body_class %}catalog-page{% endblock %}
+{% block title %}Цены на продукты · PriceWatch{% endblock %}
+{% block content %}
+    <h1 class="page-title">Цены на продукты</h1>
+    <div class="catalog-layout">
+        <aside class="panel location-panel">
+            <h2>Фильтры</h2>
+            <form method="get" data-loading-form>
+                <label for="city">Город</label>
+                <select name="city" id="city">
+                    <option value="">{% if cities %}Все города{% else %}Не подтвержден{% endif %}</option>
+                    {% for city in cities %}
+                        <option value="{{ city.pk }}" {% if city_id == city.pk %}selected{% endif %}>{{ city }}</option>
+                    {% endfor %}
+                </select>
+                <label for="point">Магазин</label>
+                <select name="point" id="point">
+                    <option value="">Выберите магазин</option>
+                    {% for item in points %}
+                        <option value="{{ item.pk }}" data-city="{{ item.city_id|default_if_none:'' }}" data-mode="{{ item.fulfillment }}" {% if point.pk == item.pk %}selected{% endif %}>{% if item.is_demo %}Демо{% else %}{{ item.name }}{% endif %}</option>
+                    {% endfor %}
+                </select>
+                {% if available_modes|length > 1 %}
+                    <fieldset class="fulfillment-field">
+                        <legend>Способ получения</legend>
+                        <div class="segmented location-modes">
+                            {% if 'pickup' in available_modes %}
+                                <label><input type="radio" name="fulfillment" value="pickup" {% if fulfillment == 'pickup' %}checked{% endif %}><span>Самовывоз</span></label>
+                            {% endif %}
+                            {% if 'delivery' in available_modes %}
+                                <label><input type="radio" name="fulfillment" value="delivery" {% if fulfillment == 'delivery' %}checked{% endif %}><span>Доставка</span></label>
+                            {% endif %}
+                            {% if 'unknown' in available_modes %}
+                                <label><input type="radio" name="fulfillment" value="unknown" {% if fulfillment == 'unknown' %}checked{% endif %}><span>Не указан</span></label>
+                            {% endif %}
+                            {% if 'retail' in available_modes %}
+                                <label><input type="radio" name="fulfillment" value="retail" {% if fulfillment == 'retail' %}checked{% endif %}><span>В магазине</span></label>
+                            {% endif %}
+                        </div>
+                    </fieldset>
+                {% endif %}
+                <input type="hidden" name="q" value="{{ query }}">
+                <button class="button full" type="submit">Показать цены</button>
+            </form>
+        </aside>
+        <section class="catalog-main" aria-label="Товары">
+            <form class="catalog-toolbar" method="get" data-loading-form>
+                {% if city_id %}
+                    <input type="hidden" name="city" value="{{ city_id }}">
+                {% endif %}
+                {% if point %}
+                    <input type="hidden" name="point" value="{{ point.pk }}">
+                {% endif %}
+                {% if fulfillment_filter %}
+                    <input type="hidden" name="fulfillment" value="{{ fulfillment_filter }}">
+                {% endif %}
+                <label class="visually-hidden" for="q">Поиск по названию</label>
+                <input id="q" name="q" value="{{ query }}" maxlength="200" placeholder="Поиск товаров" type="search">
+                <button class="button primary" type="submit">Найти</button>
+            </form>
+            <div class="catalog-meta">
+                <strong>Найдено {{ page.paginator.count }}</strong>
+                {% if updated %}
+                    <span class="help">Обновлено {{ updated|date:'d.m, H:i' }}</span>
+                {% endif %}
+            </div>
+            <div class="panel product-list">
+                {% if products %}
+                    <div class="table-scroll">
+                        <table>
+                            <caption class="visually-hidden">Последние цены выбранной точки</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">
+                                        Товар
+                                    </th>
+                                    <th scope="col">
+                                        Цена
+                                    </th>
+                                    <th scope="col" aria-sort="descending">
+                                        Изменений<br>за 30 дней
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in products %}
+                                    <tr>
+                                        <td>
+                                            <div class="product-cell">
+                                                <img class="product-thumb" src="{{ product.photo_url }}" referrerpolicy="no-referrer" alt="" width="44" height="48" loading="lazy">
+                                                <div>
+                                                    <a class="product-name" href="{% url 'prices:product' product.pk %}?point={{ point.pk }}">{{ product.name }}</a>
+                                                    <div class="help">
+                                                        {{ product.latest.package|default:product.latest.unit }}
+                                                        {% if product.latest.conditional %}
+                                                            · По акции
+                                                        {% endif %}
+                                                        {% if product.latest.price != None and not product.latest.available %}
+                                                            · Нет в наличии
+                                                        {% endif %}
+                                                    </div>
+                                                    {% if product.measurements > 1 %}
+                                                        <div class="help mobile-history">Изменений за 30 дней · {{ product.changes }}</div>
+                                                    {% endif %}
+                                                    {% if product.latest.promotion and not point.is_demo %}
+                                                        <div class="help">
+                                                            {{ product.latest.promotion_label }}
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="price-cell">
+                                            {% if product.latest.quality_note %}
+                                                <span class="help">Цена требует проверки</span>
+                                            {% elif product.latest.price != None %}
+                                                <strong>{{ product.latest.price }} ₽</strong>
+                                                {% if product.latest.old_price %}
+                                                    <del class="help">{{ product.latest.old_price }} ₽</del>
+                                                {% endif %}
+                                                {% if product.change %}
+                                                    <small class="{% if product.change < 0 %}price-down{% else %}price-up{% endif %}" title="К предыдущей цене">{% if product.change > 0 %}+{% endif %}{{ product.change }} ₽</small>
+                                                {% endif %}
+                                            {% else %}
+                                                <span class="help">Нет цены</span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="change-cell">
+                                            {% if product.measurements > 1 %}
+                                                <span title="Замеров за 30 дней · {{ product.measurements }}">{{ product.changes }}</span>
+                                            {% else %}
+                                                <span class="help" title="Недостаточно истории">–</span>
+                                            {% endif %}
+                                            <a class="row-arrow" href="{% url 'prices:product' product.pk %}?point={{ point.pk }}" aria-label="Открыть {{ product.name }}">›</a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="empty-state">{% if query %}Ничего не найдено{% else %}Пока нет наблюдений{% endif %}</p>
+                {% endif %}
+            </div>
+            {% if page.has_other_pages %}
+                <nav class="pagination actions" aria-label="Страницы каталога">
+                    <span class="help">Показано с {{ page.start_index }} по {{ page.end_index }} из {{ page.paginator.count }}</span>
+                    <div class="page-buttons">
+                        {% if page.has_previous %}
+                            <a class="button" aria-label="Предыдущая страница" href="?{{ page_query }}&amp;page={{ page.previous_page_number }}">‹</a>
+                        {% endif %}
+                        {% for number in page_numbers %}
+                            {% if number == page.paginator.ELLIPSIS %}
+                                <span class="help">{{ number }}</span>
+                            {% else %}
+                                <a class="button {% if number == page.number %}primary{% endif %}" href="?{{ page_query }}&amp;page={{ number }}" {% if number == page.number %}aria-current="page"{% endif %}>{{ number }}</a>
+                            {% endif %}
+                        {% endfor %}
+                        {% if page.has_next %}
+                            <a class="button" aria-label="Следующая страница" href="?{{ page_query }}&amp;page={{ page.next_page_number }}">›</a>
+                        {% endif %}
+                    </div>
+                </nav>
+            {% endif %}
+        </section>
+    </div>
+{% endblock %}

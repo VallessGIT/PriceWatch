@@ -1,3 +1,5 @@
 {% extends 'accounts/base.html' %}
 {% block body_class %}auth-page{% endblock %}
-{% block navigation %}{% if user.is_authenticated %}<a href="{% url 'home' %}">В каталог</a>{% endif %}{% endblock %}
+{% block navigation %}
+    {% if user.is_authenticated %}<a href="{% url 'home' %}">В каталог</a>{% endif %}
+{% endblock %}

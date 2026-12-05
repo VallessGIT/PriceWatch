@@ -2,18 +2,23 @@
 {% block body_class %}auth-page login-page{% endblock %}
 {% block title %}Вход | PriceWatch{% endblock %}
 {% block content %}
-<section class="auth-card" aria-labelledby="form-title">
-    <h1 id="form-title">{% block form_heading %}Вход{% endblock %}</h1>
-    <p class="muted">{% block form_description %}Войдите в свой аккаунт{% endblock %}</p>
-    <form method="post">
-        {% csrf_token %}
-        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-        {% include 'accounts/form_fields.html' with hide_non_field_errors=True %}
-        {% if form.non_field_errors %}
-            <section id="login-errors" class="form-error" role="alert">{{ form.non_field_errors }}</section>
-        {% endif %}
-        <button class="button primary full" type="submit">{% block submit_label %}Войти{% endblock %}</button>
-    </form>
-    {% block form_footer %}<p class="form-footer">Нет аккаунта? <a href="{% url 'accounts:register' %}">Зарегистрироваться</a></p>{% endblock %}
-</section>
+    <section class="auth-card" aria-labelledby="form-title">
+        <h1 id="form-title">{% block form_heading %}Вход{% endblock %}</h1>
+        <form method="post">
+            {% csrf_token %}
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+            {% include 'accounts/form_fields.html' with hide_non_field_errors=True %}
+            {% if form.non_field_errors %}
+                <section id="login-errors" class="form-error" role="alert">
+                    {{ form.non_field_errors }}
+                </section>
+            {% endif %}
+            <button class="button primary full" type="submit">{% block submit_label %}Войти{% endblock %}</button>
+        </form>
+        {% block form_footer %}
+            <p class="form-footer">Нет аккаунта? <a href="{% url 'accounts:register' %}">Зарегистрироваться</a></p>
+        {% endblock %}
+    </section>
 {% endblock %}

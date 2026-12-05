@@ -1,0 +1,171 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+{% block body_class %}product-page{% endblock %}
+{% block title %}{{ product.name }}
+    · PriceWatch{% endblock %}
+{% block content %}
+    <a class="back-link" href="{% url 'home' %}{% if point %}?point={{ point.pk }}{% endif %}">← В каталог</a>
+    <section class="panel product-summary">
+        <img class="product-photo" src="{{ product.photo_url }}" referrerpolicy="no-referrer" alt="{{ product.name }}" width="100" height="112">
+        <div class="summary-copy">
+            <h1>{{ product.name }}</h1>
+            {% if point.is_demo %}<span class="tag">Демо</span>{% endif %}
+            {% if sample %}
+                <p class="help">{{ sample.package }}{% if sample.package %} · {% endif %}{{ sample.unit }}{% if sample.promotion and not point.is_demo %} · {{ sample.promotion_label }}{% endif %}</p>
+            {% endif %}
+            <a class="source-link" href="{{ product.url }}" target="_blank" rel="noopener noreferrer">Открыть в «Перекрестке» ↗</a>
+        </div>
+        <div class="summary-price">
+            <strong {% if sample.price == None or sample.quality_note %}class="price-message"{% endif %}>{% if sample.quality_note %}Требует проверки{% elif sample.price != None %}{{ sample.price }}{% else %}Нет цены{% endif %}</strong>
+            {% if sample.price != None and not sample.quality_note %}
+                <span class="help">₽ / {{ sample.unit }}</span>
+            {% endif %}
+            {% if sample and not sample.available %}
+                <span class="help">Нет в наличии</span>
+            {% endif %}
+            {% if previous_change %}
+                <span class="tag {% if previous_change > 0 %}increase{% endif %}">{% if previous_change > 0 %}+{% endif %}{{ previous_change }} ₽ к прошлой цене</span>
+            {% endif %}
+        </div>
+    </section>
+    <div class="product-options">
+        {% if points|length > 1 or point.is_demo or series_options|length > 1 %}
+            <details class="panel product-variants">
+                <summary>{% if points|length > 1 or point.is_demo %}Сменить магазин{% if series_options|length > 1 %} или упаковку{% endif %}{% else %}Выбрать упаковку{% endif %}</summary>
+                <form class="catalog-toolbar series-selection" method="get" data-loading-form>
+                    <input type="hidden" name="period" value="{{ period }}">
+                    {% if request.GET.scale == 'full' %}<input type="hidden" name="scale" value="full">{% endif %}
+                    {% if points|length > 1 or point.is_demo %}
+                        <label class="visually-hidden" for="point">Точка</label>
+                        <select name="point" id="point">
+                            {% for item in points %}
+                                <option value="{{ item.pk }}" {% if item.pk == point.pk %}selected{% endif %}>{{ item }}</option>
+                            {% endfor %}
+                        </select>
+                    {% else %}
+                        <input type="hidden" name="point" value="{{ point.pk }}">
+                    {% endif %}
+                    {% if series_options|length > 1 %}
+                        <label class="visually-hidden" for="series">Упаковка и условия</label>
+                        <select name="series" id="series">
+                            <option value="">Последний вариант</option>
+                            {% for item in series_options %}
+                                <option value="{{ item.pk }}" {% if sample.pk == item.pk %}selected{% endif %}>{{ item.package|default:'Без упаковки' }} · {{ item.unit }}{% if item.promotion and not point.is_demo %} · {{ item.promotion_label }}{% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    {% endif %}
+                    <button class="button" type="submit">Показать</button>
+                </form>
+            </details>
+        {% endif %}
+    </div>
+    <div class="product-history-layout">
+        <section class="panel chart-panel" id="price-history">
+            <div class="chart-heading">
+                <h2>История цены</h2>
+                <nav class="segmented period-tabs" aria-label="Период истории">
+                    <a href="?point={{ point.pk }}&amp;series={{ sample.pk }}&amp;period=7#price-history" {% if period == '7' %}aria-current="true"{% endif %}>7 дней</a>
+                    <a href="?point={{ point.pk }}&amp;series={{ sample.pk }}&amp;period=30#price-history" {% if period == '30' %}aria-current="true"{% endif %}>30 дней</a>
+                    <a href="?point={{ point.pk }}&amp;series={{ sample.pk }}&amp;period=90#price-history" {% if period == '90' %}aria-current="true"{% endif %}>90 дней</a>
+                    <a href="?point={{ point.pk }}&amp;series={{ sample.pk }}&amp;period=all#price-history" {% if period == 'all' %}aria-current="true"{% endif %}>Все</a>
+                </nav>
+            </div>
+            {% if period_start %}
+                <div class="chart-range">
+                    <span>{{ period_start|date:'d.m.Y' }}{% if period_end != period_start %} по {{ period_end|date:'d.m.Y' }}{% endif %}</span>
+                </div>
+            {% endif %}
+            {% if stats.count > 1 %}
+                <div class="chart-interactive" data-chart-url="{% url 'prices:chart' product.pk %}?{{ chart_query }}" aria-label="Замеры цены. Используйте стрелки для выбора замера.">
+                    <noscript>
+                        <picture>
+                            <source media="(max-width: 600px)" srcset="{% url 'prices:chart' product.pk %}?{{ chart_query }}&amp;compact=1" width="540" height="368">
+                            <img class="price-chart" src="{% url 'prices:chart' product.pk %}?{{ chart_query }}" alt="Динамика цены. Значения приведены в таблице наблюдений." width="1080" height="456">
+                        </picture>
+                    </noscript>
+                    <span class="chart-marker" hidden></span>
+                    <div class="chart-tooltip" hidden aria-hidden="true">
+                        <strong></strong>
+                        <span></span>
+                    </div>
+                </div>
+                <script type="module" src="{% static 'prices/chart.js' %}"></script>
+                {% if can_zoom %}
+                    <div class="chart-controls">
+                        <a href="?{{ scale_query }}#price-history">{% if zoomed %}Показать все {{ period_days }} дней{% else %}Увеличить участок с ценами{% endif %}</a>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="empty-chart">
+                    <p>{% if stats.count == 1 %}Недостаточно истории{% else %}Нет цен за период{% endif %}</p>
+                </div>
+            {% endif %}
+        </section>
+        <div>
+            <div class="panel product-stats">
+                <div>
+                    <span class="help">Минимум за период</span>
+                    <strong>{% if stats.minimum != None %}{{ stats.minimum|floatformat:2 }} ₽{% else %}Нет данных{% endif %}</strong>
+                </div>
+                <div>
+                    <span class="help">Замеров</span>
+                    <strong>{{ stats.count }}</strong>
+                </div>
+                <div>
+                    <span class="help">{% if sample.timestamp_origin == 'file_mtime' %}Время выгрузки{% else %}Последнее обновление{% endif %}</span>
+                    <strong>{% if sample %}{{ sample.observed_at|date:'d.m, H:i' }}{% else %}Нет данных{% endif %}</strong>
+                </div>
+            </div>
+            <details class="panel history-panel" id="history-table"{% if request.GET.page %} open{% endif %}>
+                <summary>Таблица замеров</summary>
+                {% if history %}
+                    <div class="table-scroll">
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">
+                                        Дата и время
+                                    </th>
+                                    <th scope="col">
+                                        Цена, ₽
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in history %}
+                                    <tr>
+                                        <td>
+                                            <time title="{% if item.timestamp_origin == 'file_mtime' %}Время изменения выгрузки{% else %}Время наблюдения{% endif %}">{{ item.observed_at|date:'d.m, H:i' }}</time>
+                                        </td>
+                                        <td>
+                                            {% if item.quality_note %}
+                                                Требует проверки
+                                            {% elif item.price != None %}
+                                                {{ item.price }}
+                                            {% else %}
+                                                Нет цены
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if history.has_other_pages %}
+                        <nav class="pagination actions" aria-label="Страницы истории">
+                            {% if history.has_previous %}
+                                <a href="?{{ chart_query }}&amp;page={{ history.previous_page_number }}#history-table">Назад</a>
+                            {% endif %}
+                            <span>{{ history.number }} / {{ history.paginator.num_pages }}</span>
+                            {% if history.has_next %}
+                                <a href="?{{ chart_query }}&amp;page={{ history.next_page_number }}#history-table">Далее</a>
+                            {% endif %}
+                        </nav>
+                    {% endif %}
+                {% else %}
+                    <p class="empty-state">Нет наблюдений</p>
+                {% endif %}
+            </details>
+        </div>
+    </div>
+{% endblock %}
