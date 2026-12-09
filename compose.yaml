@@ -47,6 +47,19 @@ services:
       start_period: 20s
       retries: 3
 
+  scheduler:
+    build: *app-build
+    depends_on:
+      web:
+        condition: service_healthy
+    environment: *app-env
+    ports:
+      - "127.0.0.1:8012:8012"
+    volumes:
+      - db_password:/run/pricewatch:ro
+    command: python manage.py run_scheduler
+    restart: unless-stopped
+
 
 volumes:
   db_password:
