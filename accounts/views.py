@@ -49,4 +49,8 @@ class UserListView(UserPassesTestMixin, ListView):
         return self.request.user.is_active and self.request.user.is_staff
 
     def get_queryset(self):
-        return get_user_model().objects.only('username', 'is_staff', 'date_joined').order_by('username')
+        return (
+            get_user_model()
+            .objects.only('username', 'is_staff', 'date_joined')
+            .order_by('username')
+        )

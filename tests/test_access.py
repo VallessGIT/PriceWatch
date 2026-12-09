@@ -69,7 +69,9 @@ def test_read_only_pages_reject_role_changes(client, route):
     admin = get_user_model().objects.create_user(username='manager', is_staff=True)
     member = get_user_model().objects.create_user(username='member')
     client.force_login(admin)
-    response = client.post(reverse(route), {'user_id': member.pk, 'is_staff': True, 'is_superuser': True})
+    response = client.post(
+        reverse(route), {'user_id': member.pk, 'is_staff': True, 'is_superuser': True}
+    )
     assert response.status_code == 405
     member.refresh_from_db()
     assert not member.is_staff
@@ -87,7 +89,9 @@ def test_member_cannot_grant_access_with_request_parameters(client, member):
 def test_user_list_paginates_without_exposing_credentials(client):
     model = get_user_model()
     admin = model.objects.create_user(username='a_manager', is_staff=True)
-    member = model.objects.create_user(username='b_member', password='Private!8Password', email='private@example.test')
+    member = model.objects.create_user(
+        username='b_member', password='Private!8Password', email='private@example.test'
+    )
     model.objects.bulk_create([model(username=f'user_{number:02}') for number in range(21)])
     client.force_login(admin)
     first = client.get(reverse('accounts:users'))
@@ -107,10 +111,17 @@ def test_django_admin_enforces_model_permissions(client, member):
     client.force_login(staff)
     assert client.get(reverse('admin:index')).status_code == 200
     assert client.get(reverse('admin:auth_user_changelist')).status_code == 403
-    assert client.post(reverse('admin:auth_user_change', args=[member.pk]), {'is_superuser': True}).status_code == 403
+    assert (
+        client.post(
+            reverse('admin:auth_user_change', args=[member.pk]), {'is_superuser': True}
+        ).status_code
+        == 403
+    )
     member.refresh_from_db()
     assert not member.is_superuser
-    superuser = get_user_model().objects.create_superuser(username='root', password='Admin!9Password')
+    superuser = get_user_model().objects.create_superuser(
+        username='root', password='Admin!9Password'
+    )
     client.force_login(superuser)
     assert client.get(reverse('admin:auth_user_changelist')).status_code == 200
 
