@@ -146,6 +146,10 @@ def catalog(request):
     return render(request, 'prices/catalog.html', context)
 
 
+def series_key(observation):
+    return observation.unit, observation.package, observation.conditional, observation.promotion
+
+
 def period_window(period):
     if period == 'all':
         return None
@@ -163,22 +167,14 @@ def product_context(request, pk, *, chart_only=False):
     observations = (
         product.observations.filter(point=point) if point else PriceObservation.objects.none()
     )
-    representatives = []
-    seen = set()
+    representatives = {}
     for observation in observations.order_by('-observed_at', '-pk').iterator():
-        key = (
-            observation.unit,
-            observation.package,
-            observation.conditional,
-            observation.promotion,
-        )
-        if key not in seen:
-            representatives.append(observation)
-            seen.add(key)
+        representatives.setdefault(series_key(observation), observation)
     if request.GET.get('series'):
-        sample = get_object_or_404(observations, pk=positive_id(request.GET['series']))
+        selected = get_object_or_404(observations, pk=positive_id(request.GET['series']))
+        sample = representatives.get(series_key(selected), selected)
     else:
-        sample = representatives[0] if representatives else None
+        sample = next(iter(representatives.values()), None)
     period = request.GET.get('period', '30')
     window = period_window(period)
     series = observations.none()
@@ -225,7 +221,7 @@ def product_context(request, pk, *, chart_only=False):
     context.update(
         {
             'product': product,
-            'series_options': representatives,
+            'series_options': list(representatives.values()),
             'sample': sample,
             'period': period,
             'window': window,
