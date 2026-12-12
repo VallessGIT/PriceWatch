@@ -4,7 +4,7 @@
 {% block title %}{{ product.name }}
     · PriceWatch{% endblock %}
 {% block content %}
-    <a class="back-link" href="{% url 'home' %}{% if point %}?point={{ point.pk }}{% endif %}">← В каталог</a>
+    <a class="back-link" href="{% url 'home' %}{% if catalog_query %}?{{ catalog_query }}{% endif %}">← В каталог</a>
     <section class="panel product-summary">
         <img class="product-photo" src="{{ product.photo_url }}" referrerpolicy="no-referrer" alt="{{ product.name }}" width="100" height="112">
         <div class="summary-copy">
@@ -35,6 +35,12 @@
                 <form class="catalog-toolbar series-selection" method="get" data-loading-form>
                     <input type="hidden" name="period" value="{{ period }}">
                     {% if request.GET.scale == 'full' %}<input type="hidden" name="scale" value="full">{% endif %}
+                    {% if city_id %}
+                        <input type="hidden" name="city" value="{{ city_id }}">
+                    {% endif %}
+                    {% if fulfillment_filter %}
+                        <input type="hidden" name="fulfillment" value="{{ fulfillment_filter }}">
+                    {% endif %}
                     {% if points|length > 1 or point.is_demo %}
                         <label class="visually-hidden" for="point">Точка</label>
                         <select name="point" id="point">
@@ -64,10 +70,10 @@
             <div class="chart-heading">
                 <h2>История цены</h2>
                 <nav class="segmented period-tabs" aria-label="Период истории">
-                    <a href="?point={{ point.pk }}&amp;series={{ sample.pk }}&amp;period=7#price-history" {% if period == '7' %}aria-current="true"{% endif %}>7 дней</a>
-                    <a href="?point={{ point.pk }}&amp;series={{ sample.pk }}&amp;period=30#price-history" {% if period == '30' %}aria-current="true"{% endif %}>30 дней</a>
-                    <a href="?point={{ point.pk }}&amp;series={{ sample.pk }}&amp;period=90#price-history" {% if period == '90' %}aria-current="true"{% endif %}>90 дней</a>
-                    <a href="?point={{ point.pk }}&amp;series={{ sample.pk }}&amp;period=all#price-history" {% if period == 'all' %}aria-current="true"{% endif %}>Все</a>
+                    <a href="?{% if period_query %}{{ period_query }}&amp;{% endif %}period=7#price-history" {% if period == '7' %}aria-current="true"{% endif %}>7 дней</a>
+                    <a href="?{% if period_query %}{{ period_query }}&amp;{% endif %}period=30#price-history" {% if period == '30' %}aria-current="true"{% endif %}>30 дней</a>
+                    <a href="?{% if period_query %}{{ period_query }}&amp;{% endif %}period=90#price-history" {% if period == '90' %}aria-current="true"{% endif %}>90 дней</a>
+                    <a href="?{% if period_query %}{{ period_query }}&amp;{% endif %}period=all#price-history" {% if period == 'all' %}aria-current="true"{% endif %}>Все</a>
                 </nav>
             </div>
             {% if period_start %}

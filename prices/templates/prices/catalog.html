@@ -90,7 +90,7 @@
                                             <div class="product-cell">
                                                 <img class="product-thumb" src="{{ product.photo_url }}" referrerpolicy="no-referrer" alt="" width="44" height="48" loading="lazy">
                                                 <div>
-                                                    <a class="product-name" href="{% url 'prices:product' product.pk %}?point={{ point.pk }}">{{ product.name }}</a>
+                                                    <a class="product-name" href="{% url 'prices:product' product.pk %}?{{ product_query }}">{{ product.name }}</a>
                                                     <div class="help">
                                                         {{ product.latest.package|default:product.latest.unit }}
                                                         {% if product.latest.conditional %}
@@ -132,7 +132,7 @@
                                             {% else %}
                                                 <span class="help" title="Недостаточно истории">–</span>
                                             {% endif %}
-                                            <a class="row-arrow" href="{% url 'prices:product' product.pk %}?point={{ point.pk }}" aria-label="Открыть {{ product.name }}">›</a>
+                                            <a class="row-arrow" href="{% url 'prices:product' product.pk %}?{{ product_query }}" aria-label="Открыть {{ product.name }}">›</a>
                                         </td>
                                     </tr>
                                 {% endfor %}
