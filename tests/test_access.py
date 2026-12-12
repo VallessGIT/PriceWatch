@@ -131,3 +131,28 @@ def test_member_cannot_enter_django_admin(client, member):
     response = client.get(reverse('admin:index'))
     assert response.status_code == 302
     assert response.url.startswith(reverse('admin:login'))
+
+
+@pytest.mark.parametrize(
+    'url',
+    [
+        '/',
+        '/products/1/',
+        '/products/1/chart.png',
+        '/admin/',
+        '/admin/prices/collectionpoint/sync/',
+    ],
+)
+def test_private_urls_require_login(client, url):
+    response = client.get(url)
+    assert response.status_code == 302
+    login = 'admin:login' if url == '/admin/' else 'accounts:login'
+    assert response.url == f'{reverse(login)}?next={url}'
+
+
+def test_catalog_is_private_after_logout(client, member):
+    client.force_login(member)
+    response = client.get('/')
+    assert response.status_code == 200 and 'no-store' in response['Cache-Control']
+    client.post(reverse('accounts:logout'))
+    assert client.get('/').status_code == 302
