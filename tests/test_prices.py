@@ -298,6 +298,18 @@ def test_pandas_analytics_uses_observations_and_ignores_old_price(point, row):
     assert chart_png(PriceObservation.objects.all()).startswith(b'\x89PNG')
 
 
+def test_analytics_orders_observations_with_same_timestamp_by_id(point, row):
+    timestamp = timezone.now()
+    store(point, [row], timestamp)
+    store(point, [{**row, 'price': Decimal('79.90'), 'unit_price': '79,90 ₽/шт'}], timestamp)
+
+    observations = list(PriceObservation.objects.all())
+    result = summarize(observations)
+    assert result['change'] == pytest.approx(-10)
+    assert result['change_percent'] == pytest.approx(-10 / 89.9 * 100)
+    assert result == summarize(reversed(observations))
+
+
 def test_catalog_search_is_case_insensitive_in_russian_and_does_not_collect(
     reader, point, row, monkeypatch
 ):
@@ -326,6 +338,22 @@ def test_product_separates_points_packages_units_and_promo(reader, point, row):
     assert len(response.context['series_options']) == 3
     assert 'Недостаточно истории' in response.content.decode()
     assert reader.get(url, {'point': other.pk, 'series': base.pk}).status_code == 404
+
+
+def test_product_defaults_to_point_with_its_history(reader, point, row):
+    other = CollectionPoint.objects.create(name='Ярмарка', transport='browser_api')
+    store(other, [row])
+    product = Product.objects.get()
+    url = reverse('prices:product', args=[product.pk])
+
+    response = reader.get(url)
+    assert response.status_code == 200
+    assert response.context['point'] == other
+    assert response.context['stats']['count'] == 1
+
+    explicit = reader.get(url, {'point': point.pk})
+    assert explicit.context['point'] == point
+    assert explicit.context['stats']['count'] == 0
 
 
 @pytest.mark.parametrize('compact', ['0', '1'])
