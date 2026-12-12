@@ -77,6 +77,19 @@ def selection(request, *, product=None):
     }
 
 
+def location_filters(context):
+    point = context['point']
+    return {
+        key: value
+        for key, value in {
+            'point': point.pk if point else None,
+            'city': context['city_id'],
+            'fulfillment': context['fulfillment_filter'],
+        }.items()
+        if value
+    }
+
+
 @require_GET
 def catalog(request):
     context = selection(request)
@@ -133,6 +146,7 @@ def catalog(request):
                 page.number, on_each_side=2, on_ends=1
             ),
             'updated': max((item.latest.observed_at for item in items), default=None),
+            'product_query': urlencode(location_filters(context)),
             'page_query': urlencode(
                 {
                     'q': query,
@@ -206,7 +220,7 @@ def product_context(request, pk, *, chart_only=False):
     previous_change = (
         valid[0].price - valid[1].price if len(valid) > 1 and sample.pk == valid[0].pk else None
     )
-    location = {'point': point.pk} if point else {}
+    location = location_filters(context)
     history_filters = location.copy()
     if sample:
         history_filters['series'] = sample.pk
