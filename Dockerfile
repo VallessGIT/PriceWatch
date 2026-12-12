@@ -16,3 +16,12 @@ COPY prices/ prices/
 
 EXPOSE 8000
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000", "--noreload"]
+
+FROM base AS tests
+COPY requirements-dev.txt requirements-chrome.txt .
+RUN pip install --no-cache-dir -r requirements-dev.txt
+COPY --from=app /app /app
+COPY pytest.ini pyproject.toml ./
+COPY parser/ parser/
+COPY tests/ tests/
+ENV PRICEWATCH_TEST_SELENIUM=1

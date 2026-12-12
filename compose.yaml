@@ -60,6 +60,18 @@ services:
     command: python manage.py run_scheduler
     restart: unless-stopped
 
+  tests:
+    profiles: [test]
+    build:
+      context: .
+      target: tests
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: *app-env
+    volumes:
+      - db_password:/run/pricewatch:ro
+    command: python -m pytest -q
 
 volumes:
   db_password:
