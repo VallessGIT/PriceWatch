@@ -14,7 +14,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from prices import scraping
-from prices.analytics import chart_png, summarize
+from prices.analytics import chart_png, frame_for, price_segments, smooth_path, summarize
 from prices.models import (
     City,
     CollectionPoint,
@@ -356,6 +356,76 @@ def test_product_defaults_to_point_with_its_history(reader, point, row):
     assert explicit.context['stats']['count'] == 0
 
 
+def test_product_old_series_link_shows_current_price(reader, point, row):
+    now = timezone.now()
+    store(point, [row], now - timedelta(days=2))
+    original = PriceObservation.objects.get()
+    store(point, [{**row, 'price': Decimal('79.90'), 'unit_price': '79,90 ₽/шт'}], now)
+    store(point, [{**row, 'unit': 'кг', 'price': Decimal('99.90')}], now)
+    url = reverse('prices:product', args=[original.product_id])
+
+    response = reader.get(url, {'point': point.pk, 'series': original.pk})
+
+    assert response.status_code == 200
+    assert response.context['sample'].unit == original.unit
+    assert response.context['sample'].price == Decimal('79.90')
+    assert response.context['previous_change'] == Decimal('-10.00')
+    assert response.context['stats']['count'] == 2
+
+
+def test_product_period_links_keep_location_filters_without_history(reader, point, row):
+    city = City.objects.create(name='Казань')
+    store(point, [row])
+    url = reverse('prices:product', args=[Product.objects.get().pk])
+    response = reader.get(url, {'city': city.pk, 'fulfillment': 'delivery'})
+    assert response.context['point'] is None
+
+    links = BeautifulSoup(response.content, 'html.parser')
+    period_href = links.select_one('.period-tabs a')['href']
+    filtered = reader.get(f'{url}{period_href}')
+
+    assert filtered.status_code == 200
+    assert filtered.context['period'] == '7'
+    assert filtered.context['city_id'] == city.pk
+    assert filtered.context['fulfillment'] == 'delivery'
+    assert filtered.context['point'] is None
+
+
+def test_price_periods_include_today_and_filter_chart_table_and_stats_together(reader, point, row):
+    midnight = timezone.localtime().replace(hour=0, minute=0, second=0, microsecond=0)
+    for days in (95, 89, 29, 6, 2, 0):
+        store(point, [row], midnight - timedelta(days=days))
+    store(point, [row], midnight - timedelta(days=6, seconds=1))
+    url = reverse('prices:product', args=[Product.objects.get().pk])
+    for period, count in [('7', 3), ('30', 5), ('90', 6), ('all', 7)]:
+        response = reader.get(url, {'point': point.pk, 'period': period})
+        context = response.context
+        assert context['stats']['count'] == count
+        assert 'Дней с замерами' not in response.content.decode()
+        assert context['period_days'] == (96 if period == 'all' else int(period))
+        assert context['period_end'] == midnight.date()
+        assert len(context['chart_data']) == context['history'].paginator.count == count
+        html = BeautifulSoup(response.content, 'html.parser')
+        assert f'period={period}' in html.select_one('.period-tabs [aria-current]')['href']
+        assert f'period={period}' in html.select_one('.price-chart')['src']
+    assert reader.get(url, {'period': 'bad'}).status_code == 404
+
+
+def test_short_history_preserves_each_selected_time_scale(reader, point, row):
+    now = timezone.now()
+    store(point, [row], now - timedelta(days=1))
+    store(point, [row], now)
+    chart = reverse('prices:chart', args=[Product.objects.get().pk])
+    images = set()
+    for period in ('7', '30', '90', 'all'):
+        response = reader.get(chart, {'point': point.pk, 'period': period, 'scale': 'full'})
+        assert response.status_code == 200 and response['Content-Type'] == 'image/png'
+        images.add(response.content)
+    assert len(images) == 4
+    mobile = reader.get(chart, {'point': point.pk, 'period': '90', 'compact': '1'})
+    assert mobile.status_code == 200 and mobile.content not in images
+
+
 @pytest.mark.parametrize('compact', ['0', '1'])
 def test_interactive_chart_returns_only_measured_prices(reader, point, row, compact):
     now = timezone.now().replace(microsecond=0)
@@ -378,6 +448,42 @@ def test_interactive_chart_returns_only_measured_prices(reader, point, row, comp
     assert 0 < first['y'] < last['y'] < 1
     full = reader.get(url, {**params, 'scale': 'full'}).json()['points']
     assert full[0]['x'] > first['x']
+
+
+def test_chart_breaks_on_missing_prices_and_keeps_real_timestamps(point, row):
+    now = timezone.now()
+    store(point, [row], now - timedelta(days=5))
+    store(point, [{**row, 'price': None, 'available': False}], now - timedelta(days=4))
+    store(point, [row], now - timedelta(days=3))
+    store(point, [row], now - timedelta(days=3, minutes=-10))
+    store(point, [row], now)
+    segments = price_segments(frame_for(PriceObservation.objects.all()))
+    assert [len(segment) for segment in segments] == [1, 3]
+
+
+def test_curve_goes_through_measured_prices_without_overshoot():
+    prices = [189, 132.30, 199, 199, 139.30]
+    curve = smooth_path([0, 1, 4, 6, 8], prices)
+    segments = list(curve.iter_bezier())[1:]
+    assert len(segments) == len(prices) - 1
+    for (segment, _), start, end in zip(segments, prices, prices[1:]):
+        ys = [segment(t / 100)[1] for t in range(101)]
+        assert ys[0] == start and ys[-1] == end
+        assert min(ys) >= min(start, end) - 1e-8
+        assert max(ys) <= max(start, end) + 1e-8
+
+
+def test_schedule_does_not_add_unobserved_prices(reader, point, row):
+    CollectionSchedule.objects.create(point=point, interval_minutes=5)
+    store(point, [row], timezone.now() - timedelta(days=4))
+    store(point, [row])
+    url = reverse('prices:product', args=[Product.objects.get().pk])
+    response = reader.get(url, {'point': point.pk})
+    assert response.context['history'].paginator.count == 2
+    assert response.context['stats']['count'] == 2
+    assert len(response.context['chart_data']) == 2
+    assert 'Расчет между замерами' not in response.content.decode()
+    assert PriceObservation.objects.count() == 2
 
 
 def test_no_data_errors_and_unavailable_state(reader, point, row):
