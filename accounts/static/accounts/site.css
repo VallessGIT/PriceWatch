@@ -529,7 +529,7 @@ select {
   margin-left: 60px;
 }
 
-.site-header nav>a[aria-current] {
+.site-header nav>.analytics-link {
   margin-right: auto;
 }
 
@@ -2568,7 +2568,7 @@ select {
     display: none;
   }
 
-  #site-nav>a[aria-current] {
+  #site-nav>.analytics-link {
     margin-right: 0;
   }
 

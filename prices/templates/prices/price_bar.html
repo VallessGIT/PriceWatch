@@ -1,0 +1,5 @@
+<div class="price-bar" title="{{ row.label }} · {{ row.count }} из {{ row.total }}">
+    <div>{{ row.label }} {% if not compact %}<small>{{ row.count|floatformat:"0g" }} из {{ row.total|floatformat:"0g" }}</small>{% endif %}</div>
+    <strong>{{ row.percent|floatformat:1 }}%</strong>
+    <div class="bar-track" aria-hidden="true"><i style="width: {{ row.percent|stringformat:'.3f' }}%"></i></div>
+</div>

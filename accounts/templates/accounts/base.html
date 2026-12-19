@@ -5,12 +5,13 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}PriceWatch{% endblock %}</title>
-        <link rel="stylesheet" href="{% static 'accounts/site.css' %}?v=6">
+        <link rel="stylesheet" href="{% static 'accounts/site.css' %}?v=7">
         <link rel="icon" type="image/svg+xml" href="{% static 'prices/favicon.svg' %}">
         <script src="{% static 'accounts/forms.js' %}?v=4" defer>
         </script>
         <script src="{% static 'prices/catalog.js' %}?v=4" defer>
         </script>
+        {% block extra_head %}{% endblock %}
     </head>
     <body class="{% block body_class %}{% endblock %}">
         <a class="skip-link" href="#main-content">К содержимому</a>
@@ -30,6 +31,7 @@
                     {% if user.is_authenticated %}
                         {% with page=request.resolver_match.view_name %}
                             <a href="{% url 'home' %}"{% if page == 'home' %} aria-current="page"{% elif page == 'prices:product' %} aria-current="location"{% endif %}>Каталог</a>
+                            <a class="analytics-link" href="{% url 'prices:analytics' %}"{% if page == 'prices:analytics' %} aria-current="page"{% endif %}>Аналитика</a>
                             <a href="{% url 'accounts:profile' %}"{% if page == 'accounts:profile' %} aria-current="page"{% endif %}>Профиль</a>
                             {% if user.is_staff %}
                                 <a href="{% url 'accounts:users' %}"{% if page == 'accounts:users' %} aria-current="page"{% endif %}>Пользователи</a>

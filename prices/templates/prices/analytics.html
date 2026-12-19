@@ -1,0 +1,120 @@
+{% extends 'accounts/base.html' %}
+{% load static %}
+{% block title %}Аналитика цен · PriceWatch{% endblock %}
+{% block extra_head %}
+    <script defer src="{% static 'prices/comparison.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'prices/comparison.css' %}">
+{% endblock %}
+{% block body_class %}catalog-page comparison{% endblock %}
+{% block content %}
+    <h1>Аналитика цен</h1>
+    {% if available|length < 2 %}
+        <p>Для сравнения нужны данные хотя бы двух магазинов за одни сутки.</p>
+    {% else %}
+        {% if start %}
+            <p class="help">Данные за {% if start|date:'d.m.Y' == end|date:'d.m.Y' %}{{ start|date:'d.m.Y' }} · {{ start|date:'H:i' }}–{{ end|date:'H:i' }}{% else %}{{ start|date:'d.m.Y H:i' }} – {{ end|date:'d.m.Y H:i' }}{% endif %} МСК</p>
+        {% endif %}
+        <div class="report-filters">
+            <details {% if selected|length < 2 %}open{% endif %}>
+                <summary>Выбрать магазины<span> · {{ selected|length }}</span></summary>
+                <form id="shop-picker" method="get" data-loading-form>
+                    <input type="hidden" name="filter" value="1">
+                    {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+                    <div class="shop-tools" hidden>
+                        <input type="search" aria-label="Найти магазин" placeholder="Город, магазин или адрес">
+                        <button type="button" class="button" id="clear-shops">Снять все</button>
+                    </div>
+                    <div class="shop-choices">
+                        {% regroup available by point.city as cities %}
+                        {% for city in cities %}
+                            <fieldset>
+                                <legend>{{ city.grouper }}</legend>
+                                {% for run in city.list %}
+                                    <label data-address="{{ run.point.address }}"><input type="checkbox" name="point" value="{{ run.point_id }}" {% if run.point_id in selected %}checked{% endif %}>
+                                        <span>{{ run.short_name }}{% if run.point.address and run.short_name != run.point.address %}<small>{{ run.point.address }}</small>{% endif %}</span>
+                                    </label>
+                                {% endfor %}
+                            </fieldset>
+                        {% endfor %}
+                    </div>
+                    <p id="no-shops" hidden>Магазинов не найдено</p>
+                    <div class="actions">
+                        <span class="help" role="status">{% if selected|length < 2 %}Выберите хотя бы два магазина{% endif %}</span>
+                        <button class="button primary" type="submit">Сравнить</button>
+                        <a href="{% url 'prices:analytics' %}">По умолчанию</a>
+                    </div>
+                </form>
+            </details>
+            {% if sections %}
+                <details>
+                    <summary>{{ category|default:'Все категории' }}</summary>
+                    <div class="category-picker">
+                        <h2>Доля товаров с разными ценами</h2>
+                        <a href="?{{ shops_query }}">Все категории</a>
+                        <div class="section-bars">
+                            {% for row in sections %}
+                                <a href="?{{ shops_query }}&amp;category={{ row.label|urlencode }}" {% if row.label == category %}aria-current="true"{% endif %}>
+                                    {% include 'prices/price_bar.html' %}
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </details>
+            {% endif %}
+            {% if category %}<a href="?{{ shops_query }}">Сбросить категорию</a>{% endif %}
+        </div>
+        {% if total %}
+            <dl class="key-figures">
+                <div><dt>Общих товаров</dt><dd>{{ total|floatformat:"0g" }}</dd></div>
+                <div><dt>С разными ценами</dt><dd>{{ different|floatformat:"0g" }} <small>{{ share|floatformat:1 }}%</small></dd></div>
+                <div><dt>Разница от 100%</dt><dd>{{ double|floatformat:"0g" }}</dd></div>
+            </dl>
+            {% if different %}
+                <div class="comparison-grid">
+                    {% if selected|length > 2 %}
+                        <section class="panel pair-chart">
+                            <h2>Как часто цены различаются</h2>
+                            {% for row in pairs %}
+                                {% include 'prices/price_bar.html' %}
+                            {% endfor %}
+                        </section>
+                    {% endif %}
+                    <section class="panel store-chart">
+                        <h2>Где чаще дешевле</h2>
+                        {% for row in stores %}
+                            {% include 'prices/price_bar.html' with compact=True %}
+                        {% endfor %}
+                    </section>
+                </div>
+                <section class="gap-list" id="differences">
+                    <h2>Разница в цене</h2>
+                    <div class="gap-row gap-heading" aria-hidden="true">
+                        <span>Товар</span><span>Минимум</span><span>Максимум</span><span>Разница ↓</span>
+                    </div>
+                    {% for item in page %}
+                        <div class="gap-row">
+                            <a class="gap-name" href="{% url 'prices:product' item.id %}?point={{ item.cheapest.pk }}">{{ item.name }}</a>
+                            <a href="{% url 'prices:product' item.id %}?point={{ item.cheapest.pk }}"><span>Минимум</span>{{ item.low|floatformat:"2g" }} ₽<small>{{ item.cheapest.report_label }}</small></a>
+                            <a href="{% url 'prices:product' item.id %}?point={{ item.dearest.pk }}"><span>Максимум</span>{{ item.high|floatformat:"2g" }} ₽<small>{{ item.dearest.report_label }}</small></a>
+                            <div><span>Разница</span>+{{ item.percent|floatformat:1 }}%<small>{{ item.gap|floatformat:"2g" }} ₽</small></div>
+                        </div>
+                    {% endfor %}
+                    {% include 'prices/pagination.html' with label='Страницы сравнения' anchor='#differences' %}
+                </section>
+            {% else %}
+                <p>Все сопоставимые цены в выбранных магазинах совпадают.</p>
+            {% endif %}
+        {% elif selected|length >= 2 %}
+            <p>Общих товаров в наличии нет. Выберите меньше магазинов или другую категорию.</p>
+        {% endif %}
+        <details class="report-method">
+            <summary>Как считаем</summary>
+            {% if different %}
+                <p>Разницу считаем от минимальной цены. Из {{ different|floatformat:"0g" }} товаров с разными ценами у {{ without_discount|floatformat:"0g" }} нигде не указана скидка.</p>
+                <p>Для каждого товара сравниваем все пары магазинов. В рейтинге магазинов учитываем только товары с разными ценами. Если минимум совпал, засчитываем его каждому магазину.</p>
+            {% endif %}
+            <p>Берем последнюю доступную выгрузку каждого магазина в пределах суток от самой новой. Ассортимент может быть неполным. Учитываем только товары в наличии во всех выбранных магазинах с одинаковым артикулом, упаковкой и единицей измерения.</p>
+            <p>Используем цену со скидкой. Дополнительные скидки за сумму корзины и покупку нескольких штук не пересчитываем. Исключаем сомнительные и условные цены, демо-данные и замеры с измененными датами.</p>
+        </details>
+    {% endif %}
+{% endblock %}

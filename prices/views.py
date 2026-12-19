@@ -12,6 +12,7 @@ from django.views.decorators.http import require_GET
 
 from .analytics import chart_png, summarize
 from .catalog import category_name, history_order
+from .comparison import comparison_context
 from .models import City, CollectionPoint, PriceObservation, Product
 
 
@@ -89,6 +90,11 @@ def location_filters(context):
         }.items()
         if value
     }
+
+
+@require_GET
+def analytics(request):
+    return render(request, 'prices/analytics.html', comparison_context(request.GET))
 
 
 @require_GET
