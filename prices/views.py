@@ -189,6 +189,59 @@ def period_window(period):
     return end - timedelta(days=int(period)), end
 
 
+def store_prices(product, point, sample):
+    if not sample or point.is_demo or not point.context_confirmed or point.fulfillment != 'retail':
+        return []
+    latest = (
+        product.observations.filter(
+            point__enabled=True,
+            point__context_confirmed=True,
+            point__is_demo=False,
+            point__fulfillment='retail',
+            point__city__isnull=False,
+            run__status__in=['success', 'partial'],
+        )
+        .exclude(run__trigger__in=['import', 'demo'])
+        .select_related('point__city')
+        .order_by('point_id', '-observed_at', '-pk')
+        .distinct('point_id')
+    )
+    cutoff = timezone.now() - timedelta(hours=24)
+    rows = []
+    current = False
+    for item in latest:
+        if item.point_id == point.pk:
+            current = (
+                item.pk == sample.pk
+                and not item.conditional
+                and not item.quality_note
+                and item.price is not None
+            )
+            continue
+        if (item.unit, item.package) != (sample.unit, sample.package):
+            continue
+        if item.conditional or item.quality_note or item.price is None:
+            continue
+        item.stale = item.observed_at < cutoff
+        rows.append(item)
+    if not current:
+        return []
+    for item in rows:
+        item.difference = None
+        if item.available and sample.available and not item.stale and sample.observed_at >= cutoff:
+            item.difference = item.price - sample.price
+    return sorted(
+        rows,
+        key=lambda x: (
+            x.point.city_id != point.city_id,
+            x.point.city.name,
+            x.stale,
+            not x.available,
+            x.price,
+        ),
+    )
+
+
 def product_context(request, pk, *, chart_only=False):
     product = get_object_or_404(Product, pk=pk)
     context = selection(request, product=product)
@@ -281,7 +334,9 @@ def product_context(request, pk, *, chart_only=False):
 
 @require_GET
 def product_detail(request, pk):
-    return render(request, 'prices/product.html', product_context(request, pk))
+    context = product_context(request, pk)
+    context['store_prices'] = store_prices(context['product'], context['point'], context['sample'])
+    return render(request, 'prices/product.html', context)
 
 
 @require_GET

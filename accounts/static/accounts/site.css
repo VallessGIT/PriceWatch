@@ -903,6 +903,30 @@ select {
   margin: 0;
 }
 
+.store-prices h3 {
+  margin: 18px 0 6px;
+  font-size: 16px;
+}
+
+.store-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.store-row > div:last-child {
+  text-align: right;
+}
+
+.store-row small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
 .product-stats {
   display: grid;
   gap: 16px;
@@ -2657,8 +2681,13 @@ select {
   margin-inline: -18px;
 }
 
+.store-prices p,
 .product-variants form {
   margin: 0;
+}
+
+.store-prices p {
+  font-size: 14px;
 }
 
 .product-stats > div + div {
@@ -2725,6 +2754,10 @@ select {
 }
 
 @media (max-width: 540px) {
+  .store-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 44%);
+  }
+
   .summary-price {
     grid-column: 1 / -1;
   }

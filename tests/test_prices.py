@@ -496,6 +496,42 @@ def test_no_data_errors_and_unavailable_state(reader, point, row):
         assert reader.get(reverse('home'), query).status_code == 404
 
 
+def test_store_comparison_uses_discounted_price_and_formats_group_offer(reader, point, row):
+    store(point, [row])
+    second = CollectionPoint.objects.create(
+        name='Второй магазин',
+        city=point.city,
+        address='ул. Тестовая, 2',
+        context_confirmed=True,
+        fulfillment='retail',
+    )
+    promo = '{"n_plus_m":{"units_to_activate":2,"units_to_add":1}}'
+    run = CollectionRun.objects.create(point=second, status='success')
+    product = Product.objects.get()
+    sample = PriceObservation.objects.create(
+        run=run,
+        product=product,
+        point=second,
+        unit=row['unit'],
+        package=row['package'],
+        price=Decimal('79.90'),
+        old_price=Decimal('99.90'),
+    )
+    url = reverse('prices:product', args=[product.pk])
+    result = reader.get(url, {'point': point.pk})
+    block = BeautifulSoup(result.content, 'html.parser').select_one('.store-prices')
+    assert block.select_one('strong').get_text().startswith('79,90 ₽')
+    assert block.select_one('del').get_text() == '99,90 ₽'
+    assert result.context['store_prices'][0].difference == Decimal('-10.00')
+    sample.promotion = promo
+    sample.old_price = None
+    sample.save()
+    result = reader.get(url, {'point': point.pk})
+    assert 'Акция 2+1' in result.content.decode()
+    assert 'n_plus_m' not in result.content.decode()
+    assert result.context['store_prices'][0].difference == Decimal('-10.00')
+
+
 @pytest.mark.parametrize('status', ['queued', 'running', 'partial', 'failed', 'success'])
 def test_public_pages_show_measurements_without_collection_status(reader, point, row, status):
     previous = timezone.now() - timedelta(days=4)

@@ -161,9 +161,12 @@
 <text x="1052.0" y="288" font-size="13" fill="#246b53" text-anchor="middle">−10,00 ₽ к прошлой цене</text>
 </g>
 <g id="Product_Options">
-<rect x="33" y="353" width="1134" height="53" rx="8" fill="#fff" stroke="#dce3e7"/>
+<rect x="33" y="353" width="561" height="53" rx="8" fill="#fff" stroke="#dce3e7"/>
 <path d="M52 374l8 5-8 5Z" fill="#246b53" stroke="none" stroke-width="0" stroke-linejoin="round"/>
-<text x="68" y="384" font-size="15" font-weight="700" fill="#246b53">Сменить магазин</text>
+<text x="68" y="384" font-size="15" font-weight="700" fill="#246b53">Цены в других магазинах (3)</text>
+<rect x="606" y="353" width="561" height="53" rx="8" fill="#fff" stroke="#dce3e7"/>
+<path d="M625 374l8 5-8 5Z" fill="#246b53" stroke="none" stroke-width="0" stroke-linejoin="round"/>
+<text x="641" y="384" font-size="15" font-weight="700" fill="#246b53">Сменить магазин</text>
 </g>
 <g id="Product_History">
 <rect x="33" y="422" width="740" height="446" rx="8" fill="#fff" stroke="#dce3e7"/>

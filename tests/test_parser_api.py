@@ -350,6 +350,48 @@ def test_binding_checks_directory_before_saving(point, payload, monkeypatch):
     assert PriceObservation.objects.count() == 1
 
 
+def test_store_prices(reader, point, payload, monkeypatch):
+    from django.urls import reverse
+
+    monkeypatch.setattr('prices.scraping.browser_collect', lambda p: payload)
+    enqueue(point)
+    tick()
+    sample = PriceObservation.objects.get()
+    url = reverse('prices:product', args=[sample.product_id])
+    filters = {'city': point.city_id, 'point': point.pk}
+    for city, price in [('Москва', 130), ('Казань', 160)]:
+        shop = CollectionPoint.objects.create(
+            name=city,
+            address='Адрес ' + city,
+            city=City.objects.get_or_create(name=city)[0],
+            context_confirmed=True,
+            fulfillment='retail',
+        )
+        for value in (90, price):
+            run = CollectionRun.objects.create(point=shop, status='partial')
+            item = PriceObservation.objects.create(
+                point=shop,
+                product=sample.product,
+                run=run,
+                price=value,
+                unit=sample.unit,
+                package=sample.package,
+            )
+    response = reader.get(url, filters)
+    rows = response.context['store_prices']
+    assert [row.difference for row in rows] == [Decimal('10.01'), Decimal('-19.99')]
+    assert 'Адрес Москва' in response.content.decode()
+    item.available = False
+    item.save()
+    assert reader.get(url, filters).context['store_prices'][0].difference is None
+    item.package = '2 л'
+    item.save()
+    assert len(reader.get(url, filters).context['store_prices']) == 1
+    sample.price = None
+    sample.save()
+    assert not reader.get(url, filters).context['store_prices']
+
+
 def test_browser_session_reuses_minimized_window_and_reopens_after_close(monkeypatch):
     from contextlib import ExitStack
     from unittest.mock import MagicMock

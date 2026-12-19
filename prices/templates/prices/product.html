@@ -29,6 +29,39 @@
         </div>
     </section>
     <div class="product-options">
+        {% if sample and point.context_confirmed and not point.is_demo and point.fulfillment == 'retail' %}
+            <details class="panel store-prices">
+                <summary>Цены в других магазинах{% if store_prices %} ({{ store_prices|length }}){% endif %}</summary>
+                {% if store_prices %}
+                    <p class="help">Последние замеры для такой же упаковки. Разница с выбранным магазином показана для товаров в наличии за последние 24 часа. Время московское.</p>
+                    {% regroup store_prices by point.city as cities_with_prices %}
+                    {% for group in cities_with_prices %}
+                        <h3>{{ group.grouper }}</h3>
+                        {% for row in group.list %}
+                            <div class="store-row">
+                                <div>
+                                    <a href="?point={{ row.point_id }}&amp;period={{ period|urlencode }}">{{ row.point.address }}</a>
+                                    <small>{{ row.observed_at|date:'d.m.Y H:i' }}{% if row.stale %} · Более суток назад{% endif %}{% if row.promotion %} · {{ row.promotion_label }}{% endif %}</small>
+                                </div>
+                                <div>
+                                    {% if row.available %}
+                                        <strong>{{ row.price|floatformat:2 }} ₽ / {{ row.unit }}</strong>
+                                        {% if row.old_price and row.old_price > row.price %}
+                                            <small>Без скидки <del>{{ row.old_price|floatformat:2 }} ₽</del></small>
+                                        {% endif %}
+                                        {% if row.difference != None %}
+                                            <small>{% if row.difference == 0 %}Та же цена{% else %}{% if row.difference > 0 %}+{% endif %}{{ row.difference|floatformat:2 }} ₽{% endif %}</small>
+                                        {% endif %}
+                                    {% else %}Нет в наличии{% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endfor %}
+                {% else %}
+                    <p class="help">Для этого варианта товара пока нет сопоставимых цен в других магазинах.</p>
+                {% endif %}
+            </details>
+        {% endif %}
         {% if points|length > 1 or point.is_demo or series_options|length > 1 %}
             <details class="panel product-variants">
                 <summary>{% if points|length > 1 or point.is_demo %}Сменить магазин{% if series_options|length > 1 %} или упаковку{% endif %}{% else %}Выбрать упаковку{% endif %}</summary>
