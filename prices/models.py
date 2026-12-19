@@ -129,8 +129,14 @@ class CollectionPoint(models.Model):
         if self.transport == self.Transport.BROWSER_API:
             import re
 
+            by_location = (
+                self.coordinates
+                and self.source_store_id
+                and self.category_url == 'https://www.perekrestok.ru/catalog/'
+            )
             if (
-                not re.fullmatch(
+                not by_location
+                and not re.fullmatch(
                     r'https://www\.perekrestok\.ru/shops/shop/\d+/?', self.category_url
                 )
                 or self.fulfillment != 'retail'
@@ -140,7 +146,7 @@ class CollectionPoint(models.Model):
                 )
             if not self.context_confirmed or not self.address:
                 raise ValidationError('Не удалось определить адрес магазина.')
-            if self.source_store_id and not self.source_store_id.isdigit():
+            if self.source_store_id and not re.fullmatch(r'[0-9]+|B[0-9]{3}', self.source_store_id):
                 raise ValidationError('Некорректный код магазина.')
         if self.pk and self.observations.exists():
             previous = type(self).objects.get(pk=self.pk)

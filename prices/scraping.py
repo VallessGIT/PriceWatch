@@ -120,8 +120,12 @@ def browser_collect(point):
     from .models import Shop
     from .worker_http import exchange
 
-    page_id = point.category_url.rstrip('/').split('/')[-1]
-    coordinates = Shop.directory().filter(pk=page_id).values_list('coordinates', flat=True).first()
+    coordinates = point.coordinates
+    if not coordinates:
+        page_id = point.category_url.rstrip('/').split('/')[-1]
+        coordinates = (
+            Shop.directory().filter(pk=page_id).values_list('coordinates', flat=True).first()
+        )
 
     params = {
         'city': point.city.name,

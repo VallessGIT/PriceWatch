@@ -82,9 +82,11 @@ def bind_store(point, context):
         if not shop.store_id:
             shop.store_id = code
             shop.save(update_fields=['store_id'])
-    if not point.source_store_id:
+        if page == 'catalog':
+            point.category_url = shop.url
+    if not point.source_store_id or (page == 'catalog' and shop):
         point.source_store_id = code
-        point.save(update_fields=['source_store_id'])
+        point.save(update_fields=['source_store_id', 'category_url'])
 
 
 def sync_requested():

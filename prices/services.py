@@ -28,6 +28,7 @@ def context_snapshot(point):
         'context_marker': point.context_marker,
         'transport': point.transport,
         'source_store_id': point.source_store_id,
+        'coordinates': point.coordinates,
     }
     if point.is_demo:
         result['demo'] = True
