@@ -34,6 +34,9 @@
                 <summary>{% if points|length > 1 or point.is_demo %}Сменить магазин{% if series_options|length > 1 %} или упаковку{% endif %}{% else %}Выбрать упаковку{% endif %}</summary>
                 <form class="catalog-toolbar series-selection" method="get" data-loading-form>
                     <input type="hidden" name="period" value="{{ period }}">
+                    {% if request.GET.category %}<input type="hidden" name="category" value="{{ request.GET.category }}">{% endif %}
+                    {% if request.GET.q %}<input type="hidden" name="q" value="{{ request.GET.q }}">{% endif %}
+                    {% if request.GET.catalog_page %}<input type="hidden" name="catalog_page" value="{{ request.GET.catalog_page }}">{% endif %}
                     {% if request.GET.scale == 'full' %}<input type="hidden" name="scale" value="full">{% endif %}
                     {% if city_id %}
                         <input type="hidden" name="city" value="{{ city_id }}">

@@ -21,6 +21,17 @@
                         <option value="{{ item.pk }}" data-city="{{ item.city_id|default_if_none:'' }}" data-mode="{{ item.fulfillment }}" {% if point.pk == item.pk %}selected{% endif %}>{% if item.is_demo %}Демо{% else %}{{ item.name }}{% endif %}</option>
                     {% endfor %}
                 </select>
+                {% if categories %}
+                    <div class="catalog-category">
+                        <label for="category">Категория</label>
+                        <select id="category" name="category">
+                            <option value="">Все категории</option>
+                            {% for name, count in categories %}
+                                <option value="{{ name }}" {% if name == category %}selected{% endif %}>{{ name }} · {{ count }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                {% endif %}
                 {% if available_modes|length > 1 %}
                     <fieldset class="fulfillment-field">
                         <legend>Способ получения</legend>
@@ -55,6 +66,7 @@
                 {% if fulfillment_filter %}
                     <input type="hidden" name="fulfillment" value="{{ fulfillment_filter }}">
                 {% endif %}
+                {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
                 <label class="visually-hidden" for="q">Поиск по названию</label>
                 <input id="q" name="q" value="{{ query }}" maxlength="200" placeholder="Поиск товаров" type="search">
                 <button class="button primary" type="submit">Найти</button>
@@ -143,26 +155,7 @@
                     <p class="empty-state">{% if query %}Ничего не найдено{% else %}Пока нет наблюдений{% endif %}</p>
                 {% endif %}
             </div>
-            {% if page.has_other_pages %}
-                <nav class="pagination actions" aria-label="Страницы каталога">
-                    <span class="help">Показано с {{ page.start_index }} по {{ page.end_index }} из {{ page.paginator.count }}</span>
-                    <div class="page-buttons">
-                        {% if page.has_previous %}
-                            <a class="button" aria-label="Предыдущая страница" href="?{{ page_query }}&amp;page={{ page.previous_page_number }}">‹</a>
-                        {% endif %}
-                        {% for number in page_numbers %}
-                            {% if number == page.paginator.ELLIPSIS %}
-                                <span class="help">{{ number }}</span>
-                            {% else %}
-                                <a class="button {% if number == page.number %}primary{% endif %}" href="?{{ page_query }}&amp;page={{ number }}" {% if number == page.number %}aria-current="page"{% endif %}>{{ number }}</a>
-                            {% endif %}
-                        {% endfor %}
-                        {% if page.has_next %}
-                            <a class="button" aria-label="Следующая страница" href="?{{ page_query }}&amp;page={{ page.next_page_number }}">›</a>
-                        {% endif %}
-                    </div>
-                </nav>
-            {% endif %}
+            {% include 'prices/pagination.html' with label='Страницы каталога' %}
         </section>
     </div>
 {% endblock %}

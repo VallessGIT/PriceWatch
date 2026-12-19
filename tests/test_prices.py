@@ -798,3 +798,38 @@ def test_catalog_change_is_from_previous_observation_of_same_series(reader, poin
     store(point, [{**row, 'price': Decimal('79.90'), 'unit_price': '79,90 ₽/шт'}])
     response = reader.get(reverse('home'), {'point': point.pk})
     assert response.context['products'][0].change == Decimal('-10.00')
+
+
+def test_catalog_category_follows_store_search_page_and_product(reader, point, row):
+    milk = [{**row, 'source_id': str(9000 + i), 'category': 'Молочное / Молоко'} for i in range(22)]
+    store(
+        point,
+        [
+            *milk,
+            {**row, 'source_id': '50', 'name': 'Кефир', 'category': 'Молочное / Кефир'},
+            {**row, 'source_id': '51', 'category': 'Бакалея'},
+        ],
+    )
+    store(
+        CollectionPoint.objects.create(name='Другая точка', transport='browser_api'),
+        [{**row, 'source_id': '52', 'category': 'Хлеб'}],
+    )
+    response = reader.get(
+        reverse('home'), {'category': 'Молочное', 'point': point.pk, 'q': 'молоко'}
+    )
+    assert response.context['categories'] == [('Бакалея', 1), ('Молочное', 23)]
+    assert response.context['page'].paginator.count == 22
+    page = BeautifulSoup(response.content, 'html.parser')
+    assert page.select_one('#category option[selected]')['value'] == 'Молочное'
+    assert page.select_one('.catalog-toolbar input[name=category]')['value'] == 'Молочное'
+    page2 = reader.get(
+        reverse('home') + page.select_one('a[aria-label="Следующая страница"]')['href']
+    )
+    assert len(page2.context['products']) == 2
+    link = BeautifulSoup(page2.content, 'html.parser').select_one('.product-name')['href']
+    detail = BeautifulSoup(reader.get(link).content, 'html.parser')
+    back = reader.get(detail.select_one('.back-link')['href'])
+    assert back.context['page'].number == 2
+    assert back.context['query'] == 'молоко'
+    assert back.context['category'] == 'Молочное'
+    assert len(back.context['products']) == 2

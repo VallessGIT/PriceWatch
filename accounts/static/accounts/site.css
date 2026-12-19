@@ -560,6 +560,15 @@ select {
   padding: 20px;
 }
 
+.catalog-category {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.catalog-category .select-value {
+  white-space: normal;
+}
+
 .location-panel h2 {
   font-size: 18px;
   margin: 0 0 24px;
@@ -2559,7 +2568,7 @@ select {
     display: none;
   }
 
-  #site-nav>a:first-child {
+  #site-nav>a[aria-current] {
     margin-right: 0;
   }
 

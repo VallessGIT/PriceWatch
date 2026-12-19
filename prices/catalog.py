@@ -2,6 +2,10 @@ from django.core.cache import cache
 from django.db import connection
 
 
+def category_name(value):
+    return value.partition(' / ')[0].strip() or 'Без категории'
+
+
 def history_order(point, window):
     """Порядок товаров по графику текущей серии за выбранный период."""
     start, end = window
@@ -9,7 +13,7 @@ def history_order(point, window):
     last_id = point.observations.order_by('-pk').values_list('pk', flat=True).first()
     if not last_id:
         return []
-    key = f'catalog:{point.pk}:{start.date()}:{last_id}'
+    key = f'catalog:v2:{point.pk}:{start.date()}:{last_id}'
     ranking = cache.get(key)
     if ranking is not None:
         return ranking
@@ -41,12 +45,15 @@ def history_order(point, window):
                 SELECT DISTINCT ON (product_id) * FROM series
                 ORDER BY product_id, latest_at DESC, latest_id DESC
             )
-            SELECT product_id, latest_id, changes, measurements
+            SELECT product_id, latest_id, changes, measurements, prices_product.category
             FROM current_series JOIN prices_product ON prices_product.id = product_id
             ORDER BY changes DESC, measurements DESC, name, product_id
             """,
             [start, end, point.pk],
         )
-        ranking = cursor.fetchall()
+        ranking = [
+            (pk, latest, changes, count, category_name(category))
+            for pk, latest, changes, count, category in cursor.fetchall()
+        ]
     cache.set(key, ranking, timeout=3600)
     return ranking

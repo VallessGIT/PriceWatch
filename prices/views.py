@@ -1,4 +1,5 @@
 from base64 import b64encode
+from collections import Counter
 from datetime import datetime, time, timedelta
 from urllib.parse import urlencode
 
@@ -10,7 +11,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET
 
 from .analytics import chart_png, summarize
-from .catalog import history_order
+from .catalog import category_name, history_order
 from .models import City, CollectionPoint, PriceObservation, Product
 
 
@@ -96,6 +97,12 @@ def catalog(request):
     point = context['point']
     query = request.GET.get('q', '').strip()[:200]
     ranking = history_order(point, period_window('30')) if point else []
+    categories = Counter(row[4] for row in ranking)
+    category = request.GET.get('category', '')[:500]
+    if category in categories:
+        ranking = [row for row in ranking if row[4] == category]
+    else:
+        category = ''
     if query:
         matches = set(
             Product.objects.filter(search_name__contains=query.casefold()).values_list(
@@ -106,7 +113,7 @@ def catalog(request):
     page = Paginator(ranking, 20).get_page(request.GET.get('page'))
     products = Product.objects.in_bulk([pk for pk, *_ in page])
     items = []
-    for pk, latest_id, changes, measurements in page:
+    for pk, latest_id, changes, measurements, _ in page:
         product = products[pk]
         product.latest_id = latest_id
         product.changes = changes
@@ -137,8 +144,15 @@ def catalog(request):
             and latest.previous_price is not None
             else None
         )
+    filters = location_filters(context)
+    if category:
+        filters['category'] = category
+    if query:
+        filters['q'] = query
     context.update(
         {
+            'categories': sorted(categories.items()),
+            'category': category,
             'page': page,
             'products': items,
             'query': query,
@@ -146,15 +160,10 @@ def catalog(request):
                 page.number, on_each_side=2, on_ends=1
             ),
             'updated': max((item.latest.observed_at for item in items), default=None),
-            'product_query': urlencode(location_filters(context)),
-            'page_query': urlencode(
-                {
-                    'q': query,
-                    'point': point.pk if point else '',
-                    'city': context['city_id'] or '',
-                    'fulfillment': context['fulfillment'],
-                }
+            'product_query': urlencode(
+                {**filters, 'catalog_page': page.number} if page.number > 1 else filters
             ),
+            'page_query': urlencode(filters),
         }
     )
     return render(request, 'prices/catalog.html', context)
@@ -221,7 +230,14 @@ def product_context(request, pk, *, chart_only=False):
         valid[0].price - valid[1].price if len(valid) > 1 and sample.pk == valid[0].pk else None
     )
     location = location_filters(context)
+    if request.GET.get('category') == category_name(product.category):
+        location['category'] = request.GET['category']
+    if request.GET.get('q'):
+        location['q'] = request.GET['q'][:200]
     history_filters = location.copy()
+    catalog_page = request.GET.get('catalog_page', '')
+    if catalog_page.isdecimal() and len(catalog_page) <= 8:
+        location['page'] = history_filters['catalog_page'] = catalog_page
     if sample:
         history_filters['series'] = sample.pk
     if full_scale:

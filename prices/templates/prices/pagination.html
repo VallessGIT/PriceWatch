@@ -1,0 +1,20 @@
+{% if page.has_other_pages %}
+    <nav class="pagination actions" aria-label="{{ label }}">
+        <span class="help">{{ page.start_index }}–{{ page.end_index }} из {{ page.paginator.count }}</span>
+        <div class="page-buttons">
+            {% if page.has_previous %}
+                <a class="button" aria-label="Предыдущая страница" href="?{{ page_query }}&amp;page={{ page.previous_page_number }}{{ anchor }}">‹</a>
+            {% endif %}
+            {% for number in page_numbers %}
+                {% if number == page.paginator.ELLIPSIS %}
+                    <span class="help">{{ number }}</span>
+                {% else %}
+                    <a class="button {% if number == page.number %}primary{% endif %}" href="?{{ page_query }}&amp;page={{ number }}{{ anchor }}" {% if number == page.number %}aria-current="page"{% endif %}>{{ number }}</a>
+                {% endif %}
+            {% endfor %}
+            {% if page.has_next %}
+                <a class="button" aria-label="Следующая страница" href="?{{ page_query }}&amp;page={{ page.next_page_number }}{{ anchor }}">›</a>
+            {% endif %}
+        </div>
+    </nav>
+{% endif %}
